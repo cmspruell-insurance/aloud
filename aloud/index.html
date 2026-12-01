@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<!--
+  Aloud — signup form wiring
+  FORM_URL: the Google Form "Aloud — early access signup" (created 2026-11-30).
+  PLUS_LINK: WIRED 2026-11-30 — the Stripe payment link for Aloud Plus ($5.99/mo);
+  every Plus button follows it automatically.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aloud — Stories that read out loud to you</title>
+<meta name="description" content="Aloud reads children's classics out loud. Pick a story from the free Kids Library, press Read to me, choose a voice and any speed, and listen — free public-domain stories, no ads, no accounts for kids. Grown-ups can scan a cover, scan the pages of a book they own, or bring their own text. On tablets and dual-screen phones the book opens as a real two-page spread.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23FFB703'/><path d='M50 30c-6-5-14-7-24-7v50c10 0 18 2 24 7 6-5 14-7 24-7V23c-10 0-18 2-24 7z' fill='%23FFF6E3'/><path d='M50 30v50' stroke='%231D6FB8' stroke-width='4'/></svg>">
+<meta property="og:title" content="Aloud — Stories that read out loud to you">
+<meta property="og:description" content="Free children's classics, read out loud in a voice and speed you choose. Snap a cover and the whole classic loads; page-scan your own picture books for bedtime. No ads, no accounts for kids.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://aloud.goldtouchstudio.com/">
+<meta property="og:url" content="https://aloud.goldtouchstudio.com/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+/* Signup form URL — every CTA marked data-form-cta follows this constant. */
+var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdS_zlws0riq-pjnIK1Kh1IjdKeECNIOwgNlFBvYLOAaWxleQ/viewform";
+/* PLUS_LINK: Aloud Plus, $5.99/month — every Plus button follows this Stripe link. */
+var PLUS_LINK = "https://buy.stripe.com/14A6oJ6RS7ch38S0ZfdnW2c";
+</script>
+<style>
+:root{
+  --cream:#EAF7FF; --paper:#FFFDF8; --ink:#274156; --brown:#1D6FB8; --brown2:#155E9E;
+  --amber:#FFB703; --amber-soft:#FFF3C4; --line:#CBE7F5; --muted:#5B7A90;
+  --green:#1F9D66; --green-soft:#DFF7EA; --rose:#E14B3C; --rose-soft:#FFE7E2;
+  --coral:#FF6B5E; --sun:#FFB703; --mint:#34C98E; --grape:#8B7CF6; --sky:#38B6E8;
+  --shadow:0 10px 30px rgba(29,111,184,.12); --shadow-lg:0 22px 50px rgba(29,111,184,.18);
+  --r:26px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--cream);color:var(--ink);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;color:var(--brown);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem);text-align:center;margin-bottom:.4em}
+.sub{text-align:center;max-width:640px;margin:0 auto 2.2em;color:var(--muted);font-size:1.06rem}
+section{padding:56px 0}
+.btn{display:inline-block;background:var(--amber);color:#3A2703;font-weight:900;padding:18px 38px;border-radius:999px;text-decoration:none;font-size:1.12rem;box-shadow:0 8px 20px rgba(255,183,3,.45);transition:transform .15s,box-shadow .15s;border:none;cursor:pointer;font-family:inherit;min-height:52px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(255,183,3,.5)}
+.btn.brown{background:var(--brown);color:#FFFFFF;box-shadow:0 8px 20px rgba(29,111,184,.35)}
+.btn.ghost{background:#DFF2FD;color:var(--brown);box-shadow:none}
+.btn.small{padding:11px 22px;font-size:.98rem;min-height:48px}
+header{padding:10px 0 2px}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.25rem;color:var(--brown)}
+.logo .mark{width:32px;height:32px;border-radius:10px;background:var(--brown);display:grid;place-items:center;box-shadow:var(--shadow);font-size:17px}
+.nav a.cta{font-weight:800;color:var(--brown);text-decoration:none;background:#DFF2FD;padding:9px 16px;border-radius:999px;font-size:.95rem}
+.hero{text-align:center;padding:42px 0 26px}
+.hero h1{font-size:clamp(2.3rem,6.5vw,4rem);max-width:860px;margin:0 auto .35em}
+.hero h1 .hl{color:var(--coral);text-shadow:0 2px 0 rgba(255,107,94,.25)}
+.hero p.lede{font-size:clamp(1.05rem,2.6vw,1.3rem);color:var(--muted);max-width:680px;margin:0 auto 1.5em}
+.hero .fine{margin-top:14px;font-size:.92rem;color:var(--muted)}
+/* usability pass: sticky slim nav + steps strip (injected pattern, 2026-11-29) */
+.ux-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:rgba(255,255,255,.97);color:#16161f;border-bottom:1px solid rgba(0,0,0,.14);font-family:inherit}
+.ux-nav .ux-brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px}
+.ux-nav .ux-links{display:flex;gap:6px;flex-wrap:wrap}
+.ux-nav .ux-links a{color:#16161f;text-decoration:none;font-weight:700;font-size:14.5px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.06);min-height:40px;display:inline-flex;align-items:center}
+.ux-steps{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#FFF3C4;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px}
+.ux-steps a{color:#16161f;text-decoration:none;font-weight:700;display:inline-flex;flex-direction:column;line-height:1.2;padding:6px 10px;border-radius:12px;min-height:44px;justify-content:center}
+.ux-steps a b{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.65}
+.ux-steps span{opacity:.45}
+/* cards & grids */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.card h3{font-size:1.18rem;margin-bottom:.35em}
+.card p{color:var(--muted);font-size:.99rem}
+.card .icon{width:48px;height:48px;border-radius:14px;background:var(--amber-soft);display:grid;place-items:center;margin-bottom:12px}
+/* pricing */
+.pcard{display:flex;flex-direction:column}
+.pcard .amt{font-size:2.3rem;font-weight:900;color:var(--brown);margin:.1em 0 .35em}
+.pcard .amt small{font-size:1rem;color:var(--muted);font-weight:700}
+.pcard ul{list-style:none;margin:0 0 20px}
+.pcard li{padding:6px 0 6px 26px;position:relative;color:var(--ink);font-size:.99rem}
+.pcard li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:900}
+.pcard.pop{border:2px solid var(--amber);position:relative}
+.pcard .tag{position:absolute;top:-13px;left:22px;background:var(--amber);color:#3A2703;font-weight:900;font-size:.74rem;letter-spacing:.05em;padding:4px 12px;border-radius:999px}
+.pbtn{margin-top:auto;display:block;text-align:center;background:var(--brown);color:#FFF6E3;font-weight:900;padding:14px 20px;border-radius:999px;text-decoration:none;min-height:52px}
+.pbtn.amber{background:var(--amber);color:#3A2703}
+.apptag{display:inline-block;background:#DFF2FD;color:var(--brown2);font-size:.72rem;font-weight:900;letter-spacing:.04em;padding:2px 8px;border-radius:999px;vertical-align:2px;margin-left:6px}
+/* signup + cta bands */
+.signup-band{background:linear-gradient(135deg,#1D6FB8,#38B6E8);color:#FFF6E3;border-radius:28px;padding:40px 30px;text-align:center;box-shadow:var(--shadow-lg)}
+.signup-band h2{color:#FFF6E3}
+.signup-band p{max-width:560px;margin:0 auto 1.4em;color:#DFF2FD}
+.cta-band{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:40px 30px;text-align:center;box-shadow:var(--shadow)}
+.cta-band p{max-width:560px;margin:0 auto 1.4em;color:var(--muted)}
+.cta-band .fine{margin-top:14px;font-size:.9rem;color:var(--muted)}
+footer{text-align:center;padding:44px 16px 40px;font-size:14px;color:var(--muted)}
+footer a{color:var(--brown);font-weight:800}
+footer .legal{font-size:12.5px;margin-top:6px;color:#B4A88F}
+.faq{max-width:760px;margin:0 auto}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:10px;box-shadow:var(--shadow)}
+.faq summary{font-weight:900;color:var(--brown);cursor:pointer;font-size:1.03rem}
+.faq details p{margin-top:.6em;color:var(--muted);font-size:.99rem}
+/* ---- Youngsters rework (2026-11-30): storybook pieces ---- */
+.hero .btn{font-size:1.22rem;padding:19px 44px}
+.band-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{display:inline-flex;align-items:center;min-height:52px;padding:12px 20px;border-radius:999px;background:#fff;border:2px solid var(--line);color:var(--brown);font-weight:900;text-decoration:none;font-size:1rem;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.chip:hover{border-color:var(--amber);transform:translateY(-2px)}
+.trust-strip{background:#fff;border:2px dashed var(--amber);border-radius:24px;padding:18px 22px;margin:0 0 26px;text-align:center;box-shadow:var(--shadow)}
+.trust-head{font-weight:900;color:var(--brown);font-size:1.05rem;margin-bottom:10px}
+.trust-items{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center;font-weight:800;color:var(--ink);font-size:.97rem}
+.library{margin-top:26px;border-top:2px dashed #EBCB7A;padding-top:22px}
+.library h4{font-size:1.35rem;text-align:center;color:var(--brown);font-weight:900;margin-bottom:.3em}
+.lib-count{text-align:center;color:var(--muted);font-weight:800;margin-bottom:14px}
+.lib-search{max-width:520px;margin:0 auto 12px;display:block;font-size:1.05rem}
+.lib-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.lchip{border:2px solid var(--line);background:#fff;color:var(--brown);font-family:inherit;font-weight:900;font-size:.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:48px}
+.lchip.on{background:var(--amber);border-color:var(--amber);color:#3A2E03}
+.lib-empty{text-align:center;color:var(--muted);font-weight:700;margin:10px 0 16px}
+#libMore{display:block;margin:6px auto 14px}
+.grownups{margin-top:34px;background:#F2F9FE;border:1px solid var(--line);border-radius:28px;padding:26px 22px 10px;box-shadow:var(--shadow)}
+.grownups h3{font-size:1.4rem;text-align:center}
+.grownups-sub{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 20px;font-size:.97rem}
+.kidcard .b-badge.b1{background:#CFF7E3;color:#0E6B45}
+.kidcard .b-badge.b2{background:#FFF0B3;color:#8A5A00}
+.kidcard .b-badge.b3{background:#D6EFFF;color:#155E9E}
+/* ---- Cover gallery, book picker & card covers (2026-11-30) ---- */
+.cover-cap{text-align:center;font-weight:900;color:var(--brown);font-size:1.02rem;margin:20px 0 0}
+.cover-strip{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+@media (min-width:900px){.cover-strip{justify-content:center}}
+.cover-card{flex:0 0 auto;scroll-snap-align:start;background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;width:124px;font-family:inherit}
+.cover-card img{height:172px;width:118px;object-fit:cover;border-radius:10px;box-shadow:0 10px 22px rgba(90,55,0,.28);border:3px solid #fff;background:#FFF3D6;transition:transform .15s}
+.cover-card:hover img,.cover-card:focus-visible img{transform:translateY(-4px) rotate(-1deg)}
+.cover-card .cover-t{font-size:.8rem;font-weight:900;color:var(--brown);text-align:center;line-height:1.25}
+.cover-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#FFE9B8,#FFD66E);color:#7A4D00;text-align:center;padding:12px;border-radius:10px;box-sizing:border-box}
+.cover-card .cover-ph{height:172px;width:118px;border:3px solid #fff;box-shadow:0 10px 22px rgba(90,55,0,.28)}
+.cover-ph-e{font-size:2.1rem;line-height:1}
+.cover-ph-t{font-weight:900;font-size:.86rem;line-height:1.25}
+.book-picker{max-width:640px;margin:0 auto 22px;text-align:center}
+.book-picker label{display:block;font-weight:900;color:var(--brown);font-size:1.12rem;margin-bottom:8px}
+.book-picker select{width:100%;min-height:60px;font-size:1.1rem;font-family:inherit;font-weight:800;color:var(--brown);background:#fff;border:3px solid var(--amber);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);cursor:pointer}
+.kidcard .b-cover{margin:-8px -8px 12px}
+.kidcard .b-cover img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top center;border-radius:14px;border:1px solid var(--line);background:#FFF3D6}
+.kidcard .b-cover .cover-ph{width:100%;aspect-ratio:2/3;border-radius:14px;border:1px solid var(--line)}
+</style>
+<style data-polish="2026">
+/* ==== polish-2026: visual depth layer (accent #1D6FB8) ==== */
+::selection{background:#1D6FB8;color:#fff}
+.hero{position:relative;isolation:isolate;box-shadow:inset 0 -1px 0 rgba(30,25,20,.05),inset 0 30px 60px -30px #1D6FB840}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px 300px at 88% -6%,#1D6FB830,transparent 62%),radial-gradient(520px 320px at -8% 108%,#FFB70326,transparent 60%)}
+.hero img{filter:drop-shadow(0 14px 22px rgba(31,27,20,.18))}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(#FFFFFF90 1.6px,transparent 2px),radial-gradient(#FFB70370 2.2px,transparent 2.6px);background-size:90px 90px,140px 140px;background-position:0 0,27px 31px;}
+h1,h2{text-wrap:balance}
+button,a[class*="btn"],[class*="card"],[class*="tile"],input,select,textarea{transition:transform .18s ease,box-shadow .25s ease,filter .18s ease}
+@media (hover:hover){
+  button:hover,a[class*="btn"]:hover{transform:translateY(-1px);filter:brightness(1.045)}
+}
+button:active,a[class*="btn"]:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #1D6FB8;outline-offset:2px;border-radius:6px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:9990;pointer-events:none;background:linear-gradient(90deg,#1D6FB8,#FFB703)}
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  .hero::before{animation:polishGlow 9s ease-in-out infinite alternate}
+  @keyframes polishGlow{from{opacity:.75}to{opacity:1}}
+}
+#appsfx-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(30,25,20,.14);background:var(--card,#fff);color:inherit;box-shadow:0 8px 22px rgba(31,27,20,.22);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.92}
+#appsfx-toggle:hover{opacity:1}
+</style>
+<style data-consistency="2026">
+/* ==== consistency-2026: looks/ease layer (CSS only) — one job, one primary action.
+   Accent: amber var(--amber). Second accent on .btn.brown demoted to neutral ghost.
+   Reader controls (.playbtn/.cbtn/.pbtn) untouched — storybook design stays. ==== */
+body{font-size:17px;line-height:1.6}
+section{padding:56px 0}
+@media(max-width:640px){section{padding:40px 0}}
+.btn{border-radius:999px;padding:16px 28px;font-weight:700;min-height:56px}
+.btn.brown{background:#fff;color:var(--brown);border:2px solid var(--line);box-shadow:none}
+.btn.ghost{background:#DFF2FD;color:var(--brown);box-shadow:none}
+.btn.small{min-height:48px;padding:10px 20px}
+.hero .btn{padding:16px 32px}
+.hero .chip{min-height:48px;padding:10px 18px;font-weight:700;box-shadow:none;border-color:var(--line)}
+</style>
+<style id="artpass-2026">
+/* ==== artpass-2026: colour depth, illustrated scenes, paid-app finish (accent #1D6FB8) ==== */
+body{background-image:radial-gradient(880px 460px at 108% -60px,#1D6FB82E,transparent 60%),radial-gradient(760px 520px at -12% 34%,#FFB70324,transparent 55%),linear-gradient(180deg,#1D6FB812 0,transparent 360px)}
+.art-scene{display:block;width:100%;margin:20px auto 6px;border-radius:26px;overflow:hidden;line-height:0;
+ box-shadow:0 24px 48px -18px rgba(35,25,18,.28),0 4px 14px rgba(35,25,18,.12),inset 0 0 0 1px rgba(255,255,255,.35)}
+.art-scene svg{display:block;width:100%;height:auto}
+.art-strip{display:flex;justify-content:center;align-items:center;gap:22px;padding:30px 0 2px;color:#1D6FB8}
+.art-strip .ai{width:25px;height:25px;opacity:.8}
+.ai{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;vertical-align:-.28em;color:#1D6FB8;flex:0 0 auto}
+.ai svg{width:100%;height:100%}
+.step .num .ai,.step-no .ai{width:27px;height:27px;color:#155E9E}
+.card,.step,.tier,.how-card,.pcard,.fcard,.prob-card,.problem-card,.circlecard,.railcard,.sigcard,.monthbox,.drop-card,.mini-card,.rule-card,.secret-card,.dream-card,.year-card,.gotcha-card,.ap-card,.nm-card,.reveal-card,.startcard,.ghostcard,.result-box,.statusbox,.mapbox,.passport-box,.voicebox,.searchbox,.paste-box,.cbox{
+ box-shadow:0 1px 2px rgba(35,25,18,.12),0 12px 26px -12px rgba(35,25,18,.28),inset 0 1px 0 rgba(255,255,255,.65);border:1px solid rgba(35,25,18,.07)}
+details{border:1px solid rgba(35,25,18,.07);box-shadow:0 1px 2px rgba(35,25,18,.12),0 10px 22px -12px rgba(35,25,18,.28),inset 0 1px 0 rgba(255,255,255,.65)}
+.cta,a.btn,button.btn,.btn-primary{background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%);box-shadow:0 12px 26px -10px #1D6FB859,0 2px 6px rgba(35,25,18,.12),inset 0 1px 0 rgba(255,255,255,.5)}
+section h2::after{content:"";display:block;width:64px;height:5px;border-radius:99px;margin:13px auto 0;background:linear-gradient(90deg,#1D6FB8,#FFB703)}
+section:nth-of-type(even){background-image:radial-gradient(640px 220px at 50% -30px,#1D6FB80D,transparent 70%)}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+
+</style>
+
+<style id="csSignupStyle">
+.cs-panel{max-width:560px;margin:18px auto 4px;text-align:left;background:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1.5px solid var(--line,rgba(127,127,127,.3));border-radius:var(--r,20px);padding:20px;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.10))}
+.cs-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.cs-emoji{font-size:2rem;line-height:1}
+.cs-title{font-weight:800;font-size:1.25rem;line-height:1.2}
+.cs-welcome{opacity:.8;font-size:.98rem;margin-top:2px}
+.cs-form{display:grid;gap:12px;margin-top:12px}
+.cs-field{display:grid;gap:5px;font-size:.95rem;font-weight:600}
+.cs-field input,.cs-field select,.cs-field textarea{font:inherit;font-weight:400;width:100%;box-sizing:border-box;padding:13px 14px;min-height:52px;border-radius:14px;border:1.5px solid var(--line,rgba(127,127,127,.4));background:var(--paper,#fff);color:var(--ink,#222)}
+.cs-field textarea{min-height:84px;resize:vertical}
+.cs-go{width:100%;min-height:58px;font-size:1.1rem;cursor:pointer}
+.cs-fine{font-size:.85rem;opacity:.75;text-align:center}
+.cs-done{text-align:center;padding:18px 6px;font-size:1.05rem}
+.cs-done b{display:block;font-size:1.3rem;margin-bottom:6px}
+.cs-mic{justify-self:end;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line,rgba(127,127,127,.4));background:transparent;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="ux-nav"><span class="ux-brand">📖 Aloud</span><span class="ux-links"><a href="#listen">Stories</a><a href="#kids">Kids Shelf</a><a href="#library">Big Library</a><a href="#ux-price">For grown-ups</a><a href="#signup">Get Aloud</a></span></div>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="mark">📖</span> Aloud</div>
+    <a class="cta" href="#kids">🧒 Read to me</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Great stories, <span class="hl">read out loud</span> to you.</h1>
+    <p class="lede">Pick a story from the free Kids Library, press the big <b>Read to me</b> button, and listen — Aloud reads children&rsquo;s classics out loud in a voice you choose, at a speed you like. Grown-ups: it&rsquo;s free, there are no ads, and there are no accounts for kids.</p>
+    <a class="btn" href="#kids">🧒 Read to me</a>
+    <div class="band-chips" aria-label="Pick an age band">
+      <a class="chip" href="#library" data-band-link="1">🐣 About ages 4–7</a>
+      <a class="chip" href="#library" data-band-link="2">🦊 About ages 6–9</a>
+      <a class="chip" href="#library" data-band-link="3">🦉 About ages 8–12</a>
+    </div>
+    <p class="cover-cap">⭐ Most-loved stories — tap a cover and listen</p>
+    <div class="cover-strip" id="coverStrip" aria-label="Popular books — tap a cover to listen"></div>
+    <p class="fine">Free classics from Project Gutenberg · No ads · No account needed to listen — the reader on this page works right now</p>
+  </div>
+</div>
+<figure class="art-scene" aria-hidden="true"><svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img"><defs><linearGradient id="alsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDE6FA"/><stop offset="1" stop-color="#EAF7FF"/></linearGradient><radialGradient id="alglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="680" height="300" fill="url(#alsky)"/><path transform="translate(70,54) scale(0.65)" fill="#FFB703" d="M0-10 L2.4-2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4-2.4 Z"/><path transform="translate(160,30) scale(0.45)" fill="#FFB703" d="M0-10 L2.4-2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4-2.4 Z"/><path transform="translate(580,40) scale(0.6)" fill="#FFB703" d="M0-10 L2.4-2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4-2.4 Z"/><path transform="translate(640,96) scale(0.4)" fill="#FFB703" d="M0-10 L2.4-2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4-2.4 Z"/><path transform="translate(250,66) scale(0.35)" fill="#FFB703" d="M0-10 L2.4-2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4-2.4 Z"/><path d="M592 36a30 30 0 1 0 16 50 24 24 0 1 1-16-50z" fill="#FFF3C4"/><g transform="translate(110,210) scale(1.15)" fill="#BDE3F7" opacity="1"><ellipse cx="0" cy="0" rx="34" ry="15"/><ellipse cx="24" cy="-7" rx="26" ry="18"/><ellipse cx="-25" cy="-5" rx="22" ry="13"/><ellipse cx="2" cy="6" rx="36" ry="11"/></g><g transform="translate(560,222) scale(1.3)" fill="#A5D8F5" opacity="1"><ellipse cx="0" cy="0" rx="34" ry="15"/><ellipse cx="24" cy="-7" rx="26" ry="18"/><ellipse cx="-25" cy="-5" rx="22" ry="13"/><ellipse cx="2" cy="6" rx="36" ry="11"/></g><ellipse cx="340" cy="274" rx="185" ry="9" fill="#2b1c10" opacity="0.14"/><path d="M340 206 C292 186 224 182 168 190 V256 C224 248 292 252 340 270 C388 252 456 248 512 256 V190 C456 182 388 186 340 206Z" fill="#FFFDF8" stroke="#CBE7F5" stroke-width="2"/><path d="M340 206 V270" stroke="#CBE7F5" stroke-width="2"/><path d="M190 208 q56-6 128 6 M190 226 q56-6 128 6 M362 214 q72-12 128-6 M362 232 q72-12 128-6" stroke="#D8E9F5" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M168 190 V256 l-11 6 V196z" fill="#1D6FB8"/><path d="M512 190 V256 l11 6 V196z" fill="#1D6FB8"/><g transform="translate(238,84)"><path d="M0 66 q-26-6-30-30 q16 2 22 12 q-2-16 8-26 q6 12 20 14 q18 2 22 18 q10-4 16 4 q-14 16-34 16 q-14 6-24-8z" fill="#34C98E"/><path d="M6 30 q-12-16-26-18 q8 12 8 22z" fill="#FF6B5E"/><circle cx="30" cy="38" r="4" fill="#274156"/><path d="M40 52 q8 4 14 0" stroke="#274156" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="52" cy="30" r="3" fill="#FFB703"/></g><g transform="translate(428,92)"><path d="M0 58 v-26 a14 14 0 0 1 28 0 v26z" fill="#8B7CF6"/><circle cx="14" cy="16" r="13" fill="#C0C7D1"/><path d="M1 14 a13 13 0 0 1 26 0 l0 4 H1z" fill="#8B98A8"/><path d="M14 0 v-10" stroke="#8B98A8" stroke-width="3.4" stroke-linecap="round"/><path d="M14-10 q10-2 12 6 q-8 2-12-2z" fill="#E14B3C"/><rect x="26" y="34" width="24" height="30" rx="4" fill="#FFB703"/><path d="M32 42 h12 M32 50 h12" stroke="#B57E08" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(96,120)" fill="#7FC6EE"><rect x="0" y="22" width="52" height="40"/><rect x="-6" y="8" width="15" height="54"/><rect x="43" y="8" width="15" height="54"/><path d="M-6 8 h15 V2 h-4 V6 h-7 V2 h-4zM43 8 h15 V2 h-4 V6 h-7 V2 h-4z"/><rect x="21" y="38" width="11" height="24" fill="#5AA9DC"/></g><path d="M520 130 a26 26 0 0 1 0 34 M538 120 a40 40 0 0 1 0 54" stroke="#1D6FB8" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/></svg></figure>
+
+<div class="ux-steps" aria-label="Your steps"><a href="#kids"><b>Step 1 of 3</b>Pick a story</a><span aria-hidden="true">&rarr;</span><a href="#reader"><b>Step 2 of 3</b>Choose a voice &amp; press play</a><span aria-hidden="true">&rarr;</span><a href="#ux-price"><b>Step 3 of 3</b>Grown-ups: Plus &amp; signup</a></div>
+<style>
+/* ---- Aloud reader ---- */
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:8px}
+.bookcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.bookcard .b-badge{display:inline-block;background:var(--amber-soft);color:#8A5A00;font-weight:900;font-size:.74rem;letter-spacing:.03em;padding:3px 10px;border-radius:999px;margin-bottom:10px;align-self:flex-start}
+.bookcard .b-title{font-family:'Nunito',sans-serif;font-size:1.28rem;font-weight:900;color:var(--brown);line-height:1.25}
+.bookcard .b-author{color:var(--muted);font-weight:700;margin:.25em 0 .5em}
+.bookcard .b-note{color:var(--muted);font-size:.93rem;flex:1}
+.bookcard .b-resume{font-size:.88rem;color:var(--green);font-weight:800;margin:10px 0 0}
+.bookcard .btn{margin-top:14px;text-align:center}
+.shelf-note{text-align:center;color:var(--muted);font-size:.93rem;margin:0 auto 26px;max-width:640px}
+.bring-grid{margin-bottom:26px}
+/* ---- Kids Shelf ---- */
+.kids-wrap{background:linear-gradient(180deg,#CDEFFF,#FFF6D8);border:1px solid var(--line);border-radius:28px;padding:26px 22px 8px;margin:6px 0 26px;box-shadow:var(--shadow)}
+.kids-wrap h3{font-size:1.55rem;text-align:center}
+.kids-wrap .kids-sub{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 20px;font-size:.99rem}
+.kidcard .b-badge{background:#FFE9B8}
+.kidcard .btn{font-size:1.12rem;padding:15px 22px}
+.kids-note{font-size:.93rem;color:var(--muted);max-width:680px;margin:0 auto 18px;text-align:center}
+.kids-note a{color:var(--brown);font-weight:800}
+.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:1rem;background:#fff;margin:6px 0 10px;min-height:48px}
+textarea.field{min-height:104px;resize:vertical}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.scan-status{margin-top:10px;font-size:.95rem;color:var(--muted);min-height:1.4em}
+.scan-fields label{display:block;font-weight:800;font-size:.88rem;color:var(--muted)}
+.result-box{border-radius:14px;padding:14px 16px;font-size:.97rem;margin-top:12px}
+.result-box p{color:var(--ink);font-size:.97rem}
+.result-box .btn{margin-top:10px}
+.result-box.good{background:var(--green-soft);border:1px solid #A9E5C6}
+.result-box.plain{background:var(--amber-soft);border:1px solid #F2D06B}
+.result-box.bad{background:var(--rose-soft);border:1px solid #F5B7A8}
+.reader{margin-top:6px}
+.reader-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.now-title{font-family:Georgia,'Times New Roman',serif;font-size:1.5rem;font-weight:700;color:var(--brown);line-height:1.2}
+.now-author{color:var(--muted);font-weight:700}
+.reader-tools{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.reader-tools label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:800;color:var(--muted)}
+.reader-tools select{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;font-family:inherit;font-size:.95rem;min-height:44px}
+.seg{display:inline-flex;background:#DFF2FD;border-radius:999px;padding:4px;gap:4px}
+.seg button{border:none;background:transparent;font-family:inherit;font-weight:900;font-size:.92rem;color:var(--brown);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--brown);color:#FFF6E3}
+.bookframe{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:30px 34px}
+.bookframe.spread{background:linear-gradient(90deg,#FBF3DF 0%,#FFFDF6 7%,#FFFDF6 46.5%,#E9DCC0 50%,#FFFDF6 53.5%,#FFFDF6 93%,#FBF3DF 100%)}
+.pages{font-family:Georgia,'Iowan Old Style','Times New Roman',serif;font-size:1.14rem;line-height:1.8;color:#2E2417;max-height:64vh;overflow:auto;padding:4px 2px}
+.pages.single{max-width:660px;margin:0 auto}
+.pages.spread{column-count:2;column-gap:3.6em}
+.pages h4{font-family:'Nunito',sans-serif;font-weight:900;color:var(--brown);font-size:1.02rem;margin:1.3em 0 .6em;column-span:all;text-align:center;letter-spacing:.03em}
+.pages h4:first-child{margin-top:0}
+.pages p{margin:0 0 1em}
+.pages .empty-note{color:var(--muted);font-family:'Nunito',sans-serif;font-size:1rem;text-align:center;padding:26px 0}
+.sent{border-radius:4px}
+.sent.hl{background:#FFE1A1;box-shadow:0 0 0 2px #FFE1A1}
+.resume-note{margin-top:12px;background:var(--green-soft);border:1px solid #A9E5C6;color:var(--ink);border-radius:14px;padding:11px 16px;font-size:.96rem}
+.controls{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;position:sticky;bottom:10px;z-index:50}
+.playbtn{width:72px;height:72px;border-radius:50%;background:var(--amber);border:none;font-size:29px;cursor:pointer;box-shadow:0 8px 20px rgba(255,183,3,.5);color:#3A2703;flex:0 0 auto}
+.cbtn{width:52px;height:52px;border-radius:50%;background:#DFF2FD;border:none;font-size:18px;cursor:pointer;color:var(--brown);flex:0 0 auto}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:800;color:var(--muted)}
+.ctl select{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;font-family:inherit;font-size:.95rem;min-height:44px;max-width:240px}
+.ctl input[type=range]{min-height:44px;accent-color:var(--amber)}
+.ctl.grow{flex:1 1 150px}
+.timer-left{font-size:.85rem;color:var(--brown);font-weight:900;min-height:1.2em}
+/* ---- Scan pages ---- */
+#pageScanCard label{display:block;font-weight:800;font-size:.88rem;color:var(--muted)}
+.scanbook-head{margin-top:12px}
+.scanbook-title{font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;font-weight:700;color:var(--brown)}
+.scanbook-counts{color:var(--muted);font-size:.92rem;font-weight:700}
+.scan-thumb{max-width:120px;border-radius:8px;border:1px solid var(--line);margin-top:10px;display:block}
+.scan-thumb-note{font-size:.82rem;color:var(--muted);margin-top:4px}
+.scan-pending{background:var(--amber-soft);border:1px solid #F2D06B;border-radius:14px;padding:14px 16px;margin-top:12px;font-size:.95rem}
+.scan-pending p{color:var(--ink);font-size:.95rem}
+.scan-preview{font-style:italic;margin-top:.4em}
+.scan-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.scanpage-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.scanpage-row{display:flex;align-items:center;gap:8px;background:#FBF3DF;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.scanpage-lab{flex:1;font-size:.92rem;font-weight:700;color:var(--ink)}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-weight:800;font-size:.85rem;cursor:pointer;min-height:36px;color:var(--brown)}
+.mini-btn.danger{color:var(--rose)}
+.mini-btn:disabled{opacity:.55;cursor:default}
+.scan-books-head{font-weight:800;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.progress{margin-top:10px;text-align:center;color:var(--muted);font-size:.95rem;font-weight:700}
+@media (max-width:640px){.bookframe{padding:22px 18px}.pages{font-size:1.08rem}}
+</style>
+
+<section id="listen" style="padding-top:22px">
+  <div class="wrap">
+    <h2>Pick a story — press play, it really reads</h2>
+    <p class="sub">This is the real reader, running in your browser with your device&rsquo;s own voices. Pick a story from the Kids Shelf or search the Big Kids Library — then choose a voice, set a speed, and listen. Grown-ups can snap a cover, scan the pages of a print book, or bring their own text, too.</p>
+
+    <div class="kids-wrap" id="kids">
+      <h3>🧒 The Kids Shelf — start here!</h3>
+      <p class="kids-sub">Children&rsquo;s classics up to about a 6th-grade reading level, every one public domain and free to hear in full. Tap <b>Read to me</b> and the whole book loads — pick a voice, slow it down for bedtime, and press play. Reading bands are approximate (&ldquo;about&rdquo;), because every listener is different.</p>
+      <div class="book-picker">
+        <label for="bookPick">📚 Pick a book&hellip;</label>
+        <select id="bookPick" aria-label="Pick a book to read aloud">
+          <option value="" selected>📚 Pick a book&hellip;</option>
+        </select>
+      </div>
+      <div class="shelf" id="kidsShelf"></div>
+      <p class="kids-note"><b>A note for grown-ups, plainly:</b> the Kids Shelf is classics and openly licensed books. Newer picture books from the store aren&rsquo;t in the free library — those are the publisher&rsquo;s to sell — but any book you own can be page-scanned and read aloud, and picture books are perfect for it: short books, few pages, one quick bedtime scan. Scan a kids&rsquo; cover above and Aloud checks the Kids Shelf first.</p>
+      <p class="kids-note">More free kids&rsquo; books, openly licensed for anyone to read: <a href="https://open.storyweaver.org.in/" target="_blank" rel="noopener">StoryWeaver by Pratham Books</a> — thousands of open storybooks in many languages — plus the African Storybook and Book Dash collections, and the Global Digital Library. Those libraries live on their own sites; Aloud links you there rather than copying their books.</p>
+    
+      <div class="library" id="library">
+        <h4>📚 The Big Kids Library</h4>
+        <p class="lib-count" id="libCount">Opening the library&hellip;</p>
+        <input class="field lib-search" id="libSearch" type="search" placeholder="🔍 Search by title or author&hellip;" aria-label="Search the Kids Library">
+        <div class="lib-chips" role="group" aria-label="Filter by age band">
+          <button type="button" class="lchip on" data-band="0">All ages</button>
+          <button type="button" class="lchip" data-band="1">🐣 About 4&ndash;7</button>
+          <button type="button" class="lchip" data-band="2">🦊 About 6&ndash;9</button>
+          <button type="button" class="lchip" data-band="3">🦉 About 8&ndash;12</button>
+        </div>
+        <div class="shelf" id="libShelf"></div>
+        <p class="lib-empty" id="libEmpty" hidden>No stories match that search &mdash; try another title or author.</p>
+        <button type="button" class="btn small ghost" id="libMore" hidden>Show more stories</button>
+        <p class="kids-note">Every book in the Big Library is a free public-domain classic from Project Gutenberg. Tap <b>Read to me</b> and the whole book loads. The age bands are our best guess from each book&rsquo;s shelf and style &mdash; that&rsquo;s why they say &ldquo;about.&rdquo;</p>
+      </div>
+    </div>
+
+    <div class="trust-strip" aria-label="For grown-ups">
+      <div class="trust-head">💛 For grown-ups — the plain facts</div>
+      <div class="trust-items">
+        <span>📚 Free public-domain classics</span>
+        <span>🚫 No ads, ever</span>
+        <span>🔒 No accounts for kids</span>
+        <span>📷 Photos are read on your device and never kept</span>
+        <span>📖 Page-scan reads books you own</span>
+      </div>
+    </div>
+
+
+    <div class="grid g3 bring-grid">
+      <div class="card" id="scanCard">
+        <div class="icon" style="font-size:24px">📷</div>
+        <h3>Snap a cover</h3>
+        <p>Take a picture of a book&rsquo;s cover. Aloud reads the title and author off it &mdash; and if it&rsquo;s a classic, the whole story loads, free.</p>
+        <label class="btn small brown filebtn" style="margin-top:12px"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="13" rx="2.5"/><circle cx="12" cy="14" r="3.6"/><path d="M8.5 7.5L10 4.5h4l1.5 3"/></svg></span> Scan a cover<input type="file" id="coverInput" accept="image/*" capture="environment" hidden></label>
+        <div class="scan-status" id="scanStatus" role="status"></div>
+        <div class="scan-fields" id="scanFields" hidden>
+          <label>Title <input class="field" type="text" id="scanTitle" placeholder="Book title"></label>
+          <label>Author <input class="field" type="text" id="scanAuthor" placeholder="Author"></label>
+          <button class="btn small" id="findBtn" type="button">Find this book</button>
+        </div>
+        <div class="scan-result" id="scanResult"></div>
+      </div>
+
+      <div class="card">
+        <div class="icon"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L19 8.5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M13.5 3.5v5.5H19M8.5 13h7M8.5 16.5h7"/></svg></span></div>
+        <h3>Add a file you own</h3>
+        <p>Have a book as a plain-text (.txt) file — from your ebook library, a download, anywhere it&rsquo;s yours? Aloud will read it to you, at any speed.</p>
+        <label class="btn small brown filebtn" style="margin-top:12px">📄 Choose a .txt file<input type="file" id="txtInput" accept=".txt,text/plain" hidden></label>
+        <div class="scan-status" id="txtStatus" role="status"></div>
+      </div>
+
+      <div class="card">
+        <div class="icon"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/></svg></span></div>
+        <h3>Paste your own text</h3>
+        <p>An article, your own writing, study notes, a chapter you copied from a book you own — paste it and press play.</p>
+        <textarea class="field" id="pasteText" placeholder="Paste your text here…" style="margin-top:12px"></textarea>
+        <button class="btn small" id="pasteBtn" type="button">Read my text aloud</button>
+      </div>
+
+      <div class="card" id="pageScanCard">
+        <div class="icon" style="font-size:24px">📖</div>
+        <h3>Your own picture books, read aloud</h3>
+        <p>Have a favorite picture book in print? Photograph its pages one at a time and Aloud reads them to you — in order, in your voice, at your speed. Perfect at bedtime: scan a short picture book once, and it can be read aloud every night after. This is how legitimate scanning apps work: your copy, your photos, your book. One photo is one page, so a short book — or a chapter at a time — is the comfortable pace.</p>
+        <p style="margin-top:.6em">Photos are read on your device and not kept — only the words stay, so the book is yours to hear.</p>
+        <div id="pageScanStart">
+          <label>Title <input class="field" type="text" id="pageScanTitle" placeholder="Book title"></label>
+          <label>Author <input class="field" type="text" id="pageScanAuthor" placeholder="Author (optional)"></label>
+          <button class="btn small" id="pageScanStartBtn" type="button">Start this book</button>
+          <p style="margin-top:.6em;font-size:.9rem">Tip: <a href="#scanCard">scan the cover</a> first — if the book isn&rsquo;t free to load, the cover scan can send its title and author down here for you.</p>
+        </div>
+        <div id="pageScanPanel" hidden>
+          <div class="scanbook-head">
+            <div class="scanbook-title" id="pageScanBookTitle"></div>
+            <div class="scanbook-counts" id="pageScanCounts"></div>
+          </div>
+          <img id="pageScanThumb" class="scan-thumb" alt="Your most recent page photo" hidden>
+          <p class="scan-thumb-note" id="pageScanThumbNote" hidden>Your last page photo — held only until the next scan, never stored or uploaded.</p>
+          <label class="btn small brown filebtn" style="margin-top:10px">📸 Scan next page<input type="file" id="pageInput" accept="image/*" capture="environment" hidden></label>
+          <div class="scan-pending" id="pageScanPending" hidden></div>
+          <div class="scanpage-list" id="pageScanList"></div>
+          <div class="scan-actions" style="margin-top:12px">
+            <button class="btn small" id="pageScanOpenBtn" type="button">▶ Open in the reader</button>
+            <button class="btn small ghost" id="pageScanDoneBtn" type="button">Done for now</button>
+          </div>
+        </div>
+        <div class="scan-status" id="pageScanStatus" role="status"></div>
+        <div id="pageScanBooks" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="reader" id="reader">
+      <div class="reader-head">
+        <div>
+          <div class="now-title" id="nowTitle">Choose a book to begin</div>
+          <div class="now-author" id="nowAuthor">The Kids Shelf above is a good place to start.</div>
+        </div>
+        <div class="reader-tools">
+          <label>Section
+            <select id="secSelect" aria-label="Choose a section"></select>
+          </label>
+          <div class="seg" role="group" aria-label="Page view">
+            <button id="viewSpread" type="button">📖 Spread view</button>
+            <button id="viewSingle" type="button">📄 Single page</button>
+          </div>
+        </div>
+      </div>
+      <div class="bookframe" id="bookframe">
+        <div class="pages single" id="pages"><p class="empty-note">Your book opens here — like a real book. On a tablet or a dual-screen phone, choose Spread view and it opens across both pages.</p></div>
+      </div>
+      <div class="resume-note" id="resumeNote" hidden></div>
+      <div class="controls">
+        <button id="prevSec" class="cbtn" type="button" aria-label="Previous section">⏮</button>
+        <button id="playBtn" class="playbtn" type="button" aria-label="Play or pause">▶</button>
+        <button id="nextSec" class="cbtn" type="button" aria-label="Next section">⏭</button>
+        <div class="ctl"><label for="voiceSel">Voice</label><select id="voiceSel"></select></div>
+        <div class="ctl grow"><label for="rateRange">Speed — <span id="rateVal">1.00×</span></label><input type="range" id="rateRange" min="0.5" max="3" step="0.05" value="1"></div>
+        <div class="ctl"><label for="timerSel">🌙 Sleepy-time timer</label><select id="timerSel"><option value="0">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select><span class="timer-left" id="timerLeft"></span></div>
+      </div>
+      <div class="progress" id="progress">Pick a book above, then press play.</div>
+    </div>
+
+    <div class="grownups" id="grownups">
+      <h3>📚 The Grown-ups&rsquo; Corner</h3>
+      <p class="grownups-sub">Two classics for the adults: a complete Sherlock Holmes story, and the first chapter of Pride and Prejudice. In the app, the first book is free and the whole corner comes with Plus. Books and text you bring yourself are always free to hear.</p>
+      <div class="shelf" id="shelf"></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <h2 id="ux-how">Three steps, then just listen</h2>
+    <p class="sub">No studio, no downloads of other people&rsquo;s recordings. Your device does the reading, in the voice and at the speed you choose.</p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="icon" style="font-size:24px">📚</div>
+        <h3>1 · Pick, scan, or bring a book</h3>
+        <p>Start with a story from the Kids Shelf or the Big Kids Library. Or snap any book&rsquo;s cover — if it&rsquo;s a public-domain classic, Aloud finds the full text free and legal. Or bring a book you own as a file, paste your own text, or photograph the pages of a print book you own, one page at a time, and Aloud reads your own copy.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span></div>
+        <h3>2 · Choose a voice, set a speed</h3>
+        <p>Pick from the voices on your device and set any speed from half-speed to triple — slow for bedtime, brisk for a re-read. Change either one mid-chapter and the reading keeps its place.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/><path d="M19.5 20a3 3 0 0 1-3 2.5h-2.5"/></svg></span></div>
+        <h3>3 · Press play &amp; listen</h3>
+        <p>The words highlight as they&rsquo;re read, so your eyes can follow or rest. Set the sleepy-time timer and drift off — Aloud remembers exactly where you stopped, down to the sentence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <h2>Made for the big screens in your pocket</h2>
+    <p class="sub">Aloud is designed first for tablets and dual-screen phones like the iPhone Duo. Open it on a wide screen and the book opens the way a book should — as a real two-page spread, with a spine down the middle, generous margins, and large, restful type. On a regular phone it settles into one comfortable page. Try the <b>Spread view</b> toggle in the reader above, on any device.</p>
+    <div class="bookframe spread" style="max-width:860px;margin:0 auto">
+      <div class="pages spread" style="max-height:none;overflow:visible">
+        <p>&ldquo;It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.&rdquo;</p>
+        <p>However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters.</p>
+        <p>&ldquo;My dear Mr. Bennet,&rdquo; said his lady to him one day, &ldquo;have you heard that Netherfield Park is let at last?&rdquo;</p>
+        <p>Mr. Bennet replied that he had not.</p>
+        <p>&ldquo;But it is,&rdquo; returned she; &ldquo;for Mrs. Long has just been here, and she told me all about it.&rdquo;</p>
+        <p>Mr. Bennet made no answer.</p>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:1.2em;margin-bottom:0">That&rsquo;s Pride and Prejudice, chapter 1 — it&rsquo;s waiting in the Grown-ups&rsquo; Corner below, and the reader above will read it to you right now.</p>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <h2 id="ux-price">Simple pricing — for grown-ups</h2>
+    <p class="sub">Free to join. Start free. Your own books and your own text are always free to hear.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));max-width:760px;margin:0 auto">
+      <div class="card pcard">
+        <h3>Free</h3>
+        <div class="amt">$0</div>
+        <ul>
+          <li>Your first Grown-ups&rsquo; Corner book, read in full</li>
+          <li>The whole Kids Shelf and Big Kids Library — children&rsquo;s classics, always free</li>
+          <li>Your own pasted text, read aloud</li>
+          <li>Cover scan — public-domain books load free</li>
+          <li>Page scan — your print books, page by page</li>
+          <li>Every voice on your device, any speed</li>
+          <li>Sleep timer &amp; resume where you left off</li>
+        </ul>
+        <a class="pbtn amber" data-form-cta href="#signup">Start free</a>
+      </div>
+      <div class="card pcard pop">
+        <span class="tag">FOR GROWN-UPS</span>
+        <h3>Plus — for grown-ups</h3>
+        <div class="amt">$5.99<small>/month</small></div>
+        <ul>
+          <li>The whole Grown-ups&rsquo; Corner library, unlimited</li>
+          <li>Unlimited reading of books you own as files</li>
+          <li>Premium voices, where your device offers them</li>
+          <li>Sleep timer, on every book</li>
+          <li>Reading positions synced across your devices<span class="apptag">APP VERSION</span></li>
+          <li>Offline listening<span class="apptag">APP VERSION</span></li>
+        </ul>
+        <a class="pbtn" data-plus-cta href="#signup">Go Plus — $5.99/month</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <h2>Questions from grown-ups, answered plainly</h2>
+    <div class="faq">
+      <details>
+        <summary>How does the cover scan work — can it read any book from a photo?</summary>
+        <p>Scanning a cover identifies the book — its title and author. What happens next depends on the book. If it&rsquo;s a <b>public-domain</b> book (classics whose copyright has expired), Aloud finds the full text and loads it free — that&rsquo;s legal for everyone. If it&rsquo;s a book <b>you own as a file</b>, add the file and Aloud reads it in full. But a current, print-only book can&rsquo;t be pulled from its cover photo — the text of a book under copyright belongs to its publisher, and that publisher sells it as an audiobook. A cover photo tells us <i>which</i> book it is; it was never going to contain the book.</p>
+      </details>
+      <details>
+        <summary>Can Aloud read a book I only have in print?</summary>
+        <p>Yes — page by page. Photograph each page of your own copy and Aloud reads the words off the photo, in order, then reads the book to you in the voice and at the speed you choose, keeping your place like any other book — it even calls out the page you&rsquo;re on, so you can follow along in the physical book. That&rsquo;s the way legitimate scanning apps work: your book, your photos. One photo is one page, so a chapter at a time is the comfortable pace — and no, one photo of the cover can&rsquo;t do it; the cover was never going to contain the book. Your page photos are read on your device and are not kept or uploaded — only the words stay, on your device, so the book is yours to hear.</p>
+      </details>
+      <details>
+        <summary>What&rsquo;s on the Kids Shelf — and what isn&rsquo;t?</summary>
+        <p>The Kids Shelf is children&rsquo;s classics up to about a 6th-grade reading level whose copyright has expired — Peter Rabbit, The Velveteen Rabbit, Winnie-the-Pooh, The Wizard of Oz, Aesop&rsquo;s fables and more — loaded in full, free, from Project Gutenberg. The age bands on the cards are approximations. Newer picture books from the store aren&rsquo;t in the free library: those are the publisher&rsquo;s to sell. But any picture book you own is short — a few pages — and page-scanning it once means Aloud can read it aloud every night after.</p>
+      </details>
+      <details>
+        <summary>Where do the shelf books come from?</summary>
+        <p>Project Gutenberg, the library of public-domain books. Every book on the shelves is a classic whose copyright has expired, free for anyone to read, share, and hear read aloud. The shelf grows over time — always public-domain, always legal.</p>
+      </details>
+      <details>
+        <summary>Can Aloud read a book I bought?</summary>
+        <p>If you have the book as a plain-text file you own — yes, add it and press play. Many ebook stores lock their books with copy protection (DRM) that keeps the text inside their own apps; Aloud can&rsquo;t open those files, and it won&rsquo;t break that lock. Paste and plain-text files of your own are wide open.</p>
+      </details>
+      <details>
+        <summary>What voices does it use, and how fast can it go?</summary>
+        <p>The voices already on your phone or tablet — most devices carry several, and many offer premium or enhanced ones in their settings. Speed is yours to set anywhere from 0.5× to 3×, and you can change voice or speed in the middle of a chapter without losing your place.</p>
+      </details>
+      <details>
+        <summary>Does it work on a tablet or a dual-screen phone?</summary>
+        <p>That&rsquo;s what it&rsquo;s designed for. On a tablet or a phone like the iPhone Duo, the book opens as a two-page spread; on a smaller phone it&rsquo;s a single comfortable page. The reader on this page already does both — use the Spread view toggle to see.</p>
+      </details>
+      <details>
+        <summary>Where do my books and text go? Is anything uploaded?</summary>
+        <p>In this web reader, nowhere. Your pasted text, your files, and your reading positions stay in your own browser, on your own device — the reading voice is your device&rsquo;s, too. Page photos from page scanning are read on the device and discarded — only the recognized words are kept, in the same place. Nothing is sold, and there is no account to sign into to try it.</p>
+      </details>
+      <details>
+        <summary>What does the app version add?</summary>
+        <p>Two things are marked &ldquo;app version&rdquo; in the pricing above, honestly: your reading positions synced across your devices, and offline listening. Everything else — the shelf, the scan, your own books, voices, speeds, the sleep timer — is the reader you&rsquo;re looking at.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="signup" style="padding-top:6px">
+  <div class="wrap">
+    <div class="signup-band">
+      <h2>Join the early readers list</h2>
+      <p>Aloud is opening soon, and the list hears first. Grown-ups: the signup form is live — the button takes you straight to it: your name, your email, and the story your youngster would listen to first. That&rsquo;s the whole form.</p>
+      <div class="cs-panel" id="csSignup">
+<div class="cs-head"><span class="cs-emoji" aria-hidden="true">🔊</span><div><div class="cs-title">Join Aloud — free</div><div class="cs-welcome">Pick the story, pick the voice — Aloud does the reading.</div></div></div>
+<form class="cs-form" id="csForm" data-post="https://docs.google.com/forms/d/e/1FAIpQLSdS_zlws0riq-pjnIK1Kh1IjdKeECNIOwgNlFBvYLOAaWxleQ/formResponse">
+<label class="cs-field"><span>Your name *</span><input id="csF0" type="text" data-entry="227735851" autocomplete="off" required></label>
+<label class="cs-field"><span>Your email *</span><input id="csF1" type="email" data-entry="784916112" autocomplete="email" required></label>
+<label class="cs-field"><span>What would you listen to first?</span><textarea id="csF2" data-entry="659249941" rows="3"></textarea><button type="button" class="cs-mic" data-target="csF2">🎤 Speak it instead</button></label>
+<button type="submit" class="btn cs-go">Join the list — free</button>
+<div class="cs-fine">Free to join · No card required · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdS_zlws0riq-pjnIK1Kh1IjdKeECNIOwgNlFBvYLOAaWxleQ/viewform" target="_blank" rel="noopener">Prefer the standard form?</a></div>
+</form>
+<div class="cs-done" id="csDone" style="display:none"><b>You're on the list! 🔊</b>First story picks are coming to your inbox.</div>
+</div>
+      <p style="margin-top:14px;font-size:.92rem">Free to join · Free to try · Plus $5.99/month · No card required</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:6px">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>The next story could be read to you.</h2>
+      <p>At bedtime, on a drive, on a walk — pick the story, pick the voice, and let Aloud do the reading.</p>
+      <a class="btn" href="#kids">Pick a story</a>
+      <div class="fine">Public-domain classics free · Books you own welcome · Your text stays on your device</div>
+    </div>
+  </div>
+</section>
+
+
+<div class="art-strip" aria-hidden="true"><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5"/></svg></span><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/><path d="M19.5 20a3 3 0 0 1-3 2.5h-2.5"/></svg></span><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.4l-5.1 2.7L8 13.5l-4.2-4 5.7-.7z"/></svg></span><span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span></div>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div style="background:rgba(127,127,127,.07);border:1.5px solid rgba(127,127,127,.28);border-radius:18px;padding:22px;">
+      <h2 style="margin:0 0 6px;font-size:1.3rem;">🌙 Bedtime streak</h2>
+      <p style="margin:0 0 12px;opacity:.8;">A gentle count of the nights you finished a book together. It works <b>with grace</b>: a missed night never breaks anything — runs pause, totals keep growing, and nobody loses a streak for being tired. Finish a book while the 🌙 Sleepy-time timer is running and the night counts itself; or just tap the button.</p>
+      <p id="alStreakBody" style="font-size:1.05rem;margin:0 0 12px;"></p>
+      <button type="button" id="alStreakBtn" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">🌙 We finished a book tonight</button>
+      <p id="alStreakNote" role="status" style="margin:10px 0 0;font-size:.92rem;opacity:.75;min-height:1.3em;"></p>
+      <p style="margin:8px 0 0;font-size:.88rem;opacity:.65;">Counted on this device only (local key <code>aloud.bedtimeStreak.v1</code>). Nothing is uploaded.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap" style="max-width:720px;margin:0 auto;padding:0 18px;">
+    <div style="background:rgba(127,127,127,.07);border:1.5px solid rgba(127,127,127,.28);border-radius:18px;padding:22px;">
+      <h2 style="margin:0 0 6px;font-size:1.3rem;">💛 Invite a friend to Aloud</h2>
+      <p style="margin:0 0 14px;opacity:.8;">Know a family that reads together — or wishes it could more often? Send them Aloud. Free to join, and the bedtime streak never punishes a missed night.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="alShareNative" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">📤 Share…</button>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faloud.goldtouchstudio.com%2F" target="_blank" rel="noopener" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;">Facebook</a>
+        <a href="https://twitter.com/intent/tweet?text=Aloud%20reads%20stories%20out%20loud%20%E2%80%94%20bedtime%2C%20drives%2C%20walks.%20The%20classics%20shelf%20is%20free%20to%20join%20and%20listen%3A&amp;url=https%3A%2F%2Faloud.goldtouchstudio.com%2F" target="_blank" rel="noopener" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;">X</a>
+        <a href="https://pinterest.com/pin/create/button/?url=https%3A%2F%2Faloud.goldtouchstudio.com%2F&amp;description=Aloud%20reads%20stories%20out%20loud%20%E2%80%94%20bedtime%2C%20drives%2C%20walks.%20The%20classics%20shelf%20is%20free%20to%20join%20and%20listen%3A%20https%3A%2F%2Faloud.goldtouchstudio.com%2F" target="_blank" rel="noopener" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;">Pinterest</a>
+        <a href="https://wa.me/?text=Aloud%20reads%20stories%20out%20loud%20%E2%80%94%20bedtime%2C%20drives%2C%20walks.%20The%20classics%20shelf%20is%20free%20to%20join%20and%20listen%3A%20https%3A%2F%2Faloud.goldtouchstudio.com%2F" target="_blank" rel="noopener" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;">WhatsApp</a>
+        <button type="button" id="alShareCopy" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">🔗 Copy link</button>
+        <button type="button" id="alShareReels" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">Instagram / TikTok</button>
+      </div>
+      <p id="alShareNote" role="status" style="margin:12px 0 0;font-size:.92rem;opacity:.75;min-height:1.3em;"></p>
+      <div style="margin-top:16px;border-top:1px solid rgba(127,127,127,.25);padding-top:14px;">
+        <p style="margin:0 0 10px;font-weight:700;">Your share card — save it and post it anywhere:</p>
+        <canvas id="alCardSq" width="1080" height="1080" style="width:180px;height:180px;border-radius:14px;border:1.5px solid rgba(127,127,127,.3);"></canvas>
+        <canvas id="alCardTall" width="1080" height="1920" style="width:102px;height:180px;border-radius:14px;border:1.5px solid rgba(127,127,127,.3);margin-left:8px;"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" id="alDlSq" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">⬇ Square card (1080×1080)</button>
+          <button type="button" id="alDlTall" style="border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;">⬇ Story card (1080×1920)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <div style="margin-bottom:8px"><a href="https://www.sglifeinsurance.com/apps/">More Life Apps</a> · <a href="https://www.sglifeinsurance.com/games/">Play Games</a> · <a href="https://www.sglifeinsurance.com/today/">☀️ Your Today</a></div>
+    <div>&copy; 2026 Aloud</div>
+    <div class="legal">Made by Flutter Bean LLC. Shelf and library books are public-domain texts from Project Gutenberg.</div>
+  </div>
+</footer>
+
+<script>
+/* If a real form URL is set in the head constant, every CTA follows it automatically. */
+if (window.FORM_URL) {
+  document.querySelectorAll("[data-form-cta]").forEach(function (a) { a.href = "#csSignup"; });
+}
+if (window.PLUS_LINK) {
+  document.querySelectorAll("[data-plus-cta]").forEach(function (a) { a.href = window.PLUS_LINK; });
+}
+
+/* ================= Starter library (public-domain texts, Project Gutenberg) ================= */
+var LIBRARY = [{"id": "holmes", "title": "A Scandal in Bohemia", "author": "Arthur Conan Doyle", "badge": "Grown-ups' Corner · A complete story", "note": "The complete story, in three parts. Public domain, via Project Gutenberg.", "sections": [{"heading": "Part I", "paras": ["To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer--excellent for drawing the veil from men's motives and actions. But for the trained reasoner to admit such intrusions into his own delicate and finely adjusted temperament was to introduce a distracting factor which might throw a doubt upon all his mental results. Grit in a sensitive instrument, or a crack in one of his own high-power lenses, would not be more disturbing than a strong emotion in a nature such as his. And yet there was but one woman to him, and that woman was the late Irene Adler, of dubious and questionable memory.", "I had seen little of Holmes lately. My marriage had drifted us away from each other. My own complete happiness, and the home-centred interests which rise up around the man who first finds himself master of his own establishment, were sufficient to absorb all my attention, while Holmes, who loathed every form of society with his whole Bohemian soul, remained in our lodgings in Baker Street, buried among his old books, and alternating from week to week between cocaine and ambition, the drowsiness of the drug, and the fierce energy of his own keen nature. He was still, as ever, deeply attracted by the study of crime, and occupied his immense faculties and extraordinary powers of observation in following out those clues, and clearing up those mysteries which had been abandoned as hopeless by the official police. From time to time I heard some vague account of his doings: of his summons to Odessa in the case of the Trepoff murder, of his clearing up of the singular tragedy of the Atkinson brothers at Trincomalee, and finally of the mission which he had accomplished so delicately and successfully for the reigning family of Holland. Beyond these signs of his activity, however, which I merely shared with all the readers of the daily press, I knew little of my former friend and companion.", "One night--it was on the twentieth of March, 1888--I was returning from a journey to a patient (for I had now returned to civil practice), when my way led me through Baker Street. As I passed the well-remembered door, which must always be associated in my mind with my wooing, and with the dark incidents of the Study in Scarlet, I was seized with a keen desire to see Holmes again, and to know how he was employing his extraordinary powers. His rooms were brilliantly lit, and, even as I looked up, I saw his tall, spare figure pass twice in a dark silhouette against the blind. He was pacing the room swiftly, eagerly, with his head sunk upon his chest and his hands clasped behind him. To me, who knew his every mood and habit, his attitude and manner told their own story. He was at work again. He had risen out of his drug-created dreams and was hot upon the scent of some new problem. I rang the bell and was shown up to the chamber which had formerly been in part my own.", "His manner was not effusive. It seldom was; but he was glad, I think, to see me. With hardly a word spoken, but with a kindly eye, he waved me to an armchair, threw across his case of cigars, and indicated a spirit case and a gasogene in the corner. Then he stood before the fire and looked me over in his singular introspective fashion.", "\"Wedlock suits you,\" he remarked. \"I think, Watson, that you have put on seven and a half pounds since I saw you.\"", "\"Seven!\" I answered.", "\"Indeed, I should have thought a little more. Just a trifle more, I fancy, Watson. And in practice again, I observe. You did not tell me that you intended to go into harness.\"", "\"Then, how do you know?\"", "\"I see it, I deduce it. How do I know that you have been getting yourself very wet lately, and that you have a most clumsy and careless servant girl?\"", "\"My dear Holmes,\" said I, \"this is too much. You would certainly have been burned, had you lived a few centuries ago. It is true that I had a country walk on Thursday and came home in a dreadful mess, but as I have changed my clothes I can't imagine how you deduce it. As to Mary Jane, she is incorrigible, and my wife has given her notice, but there, again, I fail to see how you work it out.\"", "He chuckled to himself and rubbed his long, nervous hands together.", "\"It is simplicity itself,\" said he; \"my eyes tell me that on the inside of your left shoe, just where the firelight strikes it, the leather is scored by six almost parallel cuts. Obviously they have been caused by someone who has very carelessly scraped round the edges of the sole in order to remove crusted mud from it. Hence, you see, my double deduction that you had been out in vile weather, and that you had a particularly malignant boot-slitting specimen of the London slavey. As to your practice, if a gentleman walks into my rooms smelling of iodoform, with a black mark of nitrate of silver upon his right forefinger, and a bulge on the right side of his top-hat to show where he has secreted his stethoscope, I must be dull, indeed, if I do not pronounce him to be an active member of the medical profession.\"", "I could not help laughing at the ease with which he explained his process of deduction. \"When I hear you give your reasons,\" I remarked, \"the thing always appears to me to be so ridiculously simple that I could easily do it myself, though at each successive instance of your reasoning I am baffled until you explain your process. And yet I believe that my eyes are as good as yours.\"", "\"Quite so,\" he answered, lighting a cigarette, and throwing himself down into an armchair. \"You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room.\"", "\"Frequently.\"", "\"How often?\"", "\"Well, some hundreds of times.\"", "\"Then how many are there?\"", "\"How many? I don't know.\"", "\"Quite so! You have not observed. And yet you have seen. That is just my point. Now, I know that there are seventeen steps, because I have both seen and observed. By-the-way, since you are interested in these little problems, and since you are good enough to chronicle one or two of my trifling experiences, you may be interested in this.\" He threw over a sheet of thick, pink-tinted note-paper which had been lying open upon the table. \"It came by the last post,\" said he. \"Read it aloud.\"", "The note was undated, and without either signature or address.", "\"There will call upon you to-night, at a quarter to eight o'clock,\" it said, \"a gentleman who desires to consult you upon a matter of the very deepest moment. Your recent services to one of the royal houses of Europe have shown that you are one who may safely be trusted with matters which are of an importance which can hardly be exaggerated. This account of you we have from all quarters received. Be in your chamber then at that hour, and do not take it amiss if your visitor wear a mask.\"", "\"This is indeed a mystery,\" I remarked. \"What do you imagine that it means?\"", "\"I have no data yet. It is a capital mistake to theorize before one has data. Insensibly one begins to twist facts to suit theories, instead of theories to suit facts. But the note itself. What do you deduce from it?\"", "I carefully examined the writing, and the paper upon which it was written.", "\"The man who wrote it was presumably well to do,\" I remarked, endeavouring to imitate my companion's processes. \"Such paper could not be bought under half a crown a packet. It is peculiarly strong and stiff.\"", "\"Peculiar--that is the very word,\" said Holmes. \"It is not an English paper at all. Hold it up to the light.\"", "I did so, and saw a large \"E\" with a small \"g,\" a \"P,\" and a large \"G\" with a small \"t\" woven into the texture of the paper.", "\"What do you make of that?\" asked Holmes.", "\"The name of the maker, no doubt; or his monogram, rather.\"", "\"Not at all. The 'G' with the small 't' stands for 'Gesellschaft,' which is the German for 'Company.' It is a customary contraction like our 'Co.' 'P,' of course, stands for 'Papier.' Now for the 'Eg.' Let us glance at our Continental Gazetteer.\" He took down a heavy brown volume from his shelves. \"Eglow, Eglonitz--here we are, Egria. It is in a German-speaking country--in Bohemia, not far from Carlsbad. 'Remarkable as being the scene of the death of Wallenstein, and for its numerous glass-factories and paper-mills.' Ha, ha, my boy, what do you make of that?\" His eyes sparkled, and he sent up a great blue triumphant cloud from his cigarette.", "\"The paper was made in Bohemia,\" I said.", "\"Precisely. And the man who wrote the note is a German. Do you note the peculiar construction of the sentence--'This account of you we have from all quarters received.' A Frenchman or Russian could not have written that. It is the German who is so uncourteous to his verbs. It only remains, therefore, to discover what is wanted by this German who writes upon Bohemian paper and prefers wearing a mask to showing his face. And here he comes, if I am not mistaken, to resolve all our doubts.\"", "As he spoke there was the sharp sound of horses' hoofs and grating wheels against the curb, followed by a sharp pull at the bell. Holmes whistled.", "\"A pair, by the sound,\" said he. \"Yes,\" he continued, glancing out of the window. \"A nice little brougham and a pair of beauties. A hundred and fifty guineas apiece. There's money in this case, Watson, if there is nothing else.\"", "\"I think that I had better go, Holmes.\"", "\"Not a bit, Doctor. Stay where you are. I am lost without my Boswell. And this promises to be interesting. It would be a pity to miss it.\"", "\"But your client--\"", "\"Never mind him. I may want your help, and so may he. Here he comes. Sit down in that armchair, Doctor, and give us your best attention.\"", "A slow and heavy step, which had been heard upon the stairs and in the passage, paused immediately outside the door. Then there was a loud and authoritative tap.", "\"Come in!\" said Holmes.", "A man entered who could hardly have been less than six feet six inches in height, with the chest and limbs of a Hercules. His dress was rich with a richness which would, in England, be looked upon as akin to bad taste. Heavy bands of astrakhan were slashed across the sleeves and fronts of his double-breasted coat, while the deep blue cloak which was thrown over his shoulders was lined with flame-coloured silk and secured at the neck with a brooch which consisted of a single flaming beryl. Boots which extended halfway up his calves, and which were trimmed at the tops with rich brown fur, completed the impression of barbaric opulence which was suggested by his whole appearance. He carried a broad-brimmed hat in his hand, while he wore across the upper part of his face, extending down past the cheekbones, a black vizard mask, which he had apparently adjusted that very moment, for his hand was still raised to it as he entered. From the lower part of the face he appeared to be a man of strong character, with a thick, hanging lip, and a long, straight chin suggestive of resolution pushed to the length of obstinacy.", "\"You had my note?\" he asked with a deep harsh voice and a strongly marked German accent. \"I told you that I would call.\" He looked from one to the other of us, as if uncertain which to address.", "\"Pray take a seat,\" said Holmes. \"This is my friend and colleague, Dr. Watson, who is occasionally good enough to help me in my cases. Whom have I the honour to address?\"", "\"You may address me as the Count Von Kramm, a Bohemian nobleman. I understand that this gentleman, your friend, is a man of honour and discretion, whom I may trust with a matter of the most extreme importance. If not, I should much prefer to communicate with you alone.\"", "I rose to go, but Holmes caught me by the wrist and pushed me back into my chair. \"It is both, or none,\" said he. \"You may say before this gentleman anything which you may say to me.\"", "The Count shrugged his broad shoulders. \"Then I must begin,\" said he, \"by binding you both to absolute secrecy for two years; at the end of that time the matter will be of no importance. At present it is not too much to say that it is of such weight it may have an influence upon European history.\"", "\"I promise,\" said Holmes.", "\"And I.\"", "\"You will excuse this mask,\" continued our strange visitor. \"The august person who employs me wishes his agent to be unknown to you, and I may confess at once that the title by which I have just called myself is not exactly my own.\"", "\"I was aware of it,\" said Holmes dryly.", "\"The circumstances are of great delicacy, and every precaution has to be taken to quench what might grow to be an immense scandal and seriously compromise one of the reigning families of Europe. To speak plainly, the matter implicates the great House of Ormstein, hereditary kings of Bohemia.\"", "\"I was also aware of that,\" murmured Holmes, settling himself down in his armchair and closing his eyes.", "Our visitor glanced with some apparent surprise at the languid, lounging figure of the man who had been no doubt depicted to him as the most incisive reasoner and most energetic agent in Europe. Holmes slowly reopened his eyes and looked impatiently at his gigantic client.", "\"If your Majesty would condescend to state your case,\" he remarked, \"I should be better able to advise you.\"", "The man sprang from his chair and paced up and down the room in uncontrollable agitation. Then, with a gesture of desperation, he tore the mask from his face and hurled it upon the ground. \"You are right,\" he cried; \"I am the King. Why should I attempt to conceal it?\"", "\"Why, indeed?\" murmured Holmes. \"Your Majesty had not spoken before I was aware that I was addressing Wilhelm Gottsreich Sigismond von Ormstein, Grand Duke of Cassel-Felstein, and hereditary King of Bohemia.\"", "\"But you can understand,\" said our strange visitor, sitting down once more and passing his hand over his high white forehead, \"you can understand that I am not accustomed to doing such business in my own person. Yet the matter was so delicate that I could not confide it to an agent without putting myself in his power. I have come incognito from Prague for the purpose of consulting you.\"", "\"Then, pray consult,\" said Holmes, shutting his eyes once more.", "\"The facts are briefly these: Some five years ago, during a lengthy visit to Warsaw, I made the acquaintance of the well-known adventuress, Irene Adler. The name is no doubt familiar to you.\"", "\"Kindly look her up in my index, Doctor,\" murmured Holmes without opening his eyes. For many years he had adopted a system of docketing all paragraphs concerning men and things, so that it was difficult to name a subject or a person on which he could not at once furnish information. In this case I found her biography sandwiched in between that of a Hebrew rabbi and that of a staff-commander who had written a monograph upon the deep-sea fishes.", "\"Let me see!\" said Holmes. \"Hum! Born in New Jersey in the year 1858. Contralto--hum! La Scala, hum! Prima donna Imperial Opera of Warsaw--yes! Retired from operatic stage--ha! Living in London--quite so! Your Majesty, as I understand, became entangled with this young person, wrote her some compromising letters, and is now desirous of getting those letters back.\"", "\"Precisely so. But how--\"", "\"Was there a secret marriage?\"", "\"None.\"", "\"No legal papers or certificates?\"", "\"None.\"", "\"Then I fail to follow your Majesty. If this young person should produce her letters for blackmailing or other purposes, how is she to prove their authenticity?\"", "\"There is the writing.\"", "\"Pooh, pooh! Forgery.\"", "\"My private note-paper.\"", "\"Stolen.\"", "\"My own seal.\"", "\"Imitated.\"", "\"My photograph.\"", "\"Bought.\"", "\"We were both in the photograph.\"", "\"Oh, dear! That is very bad! Your Majesty has indeed committed an indiscretion.\"", "\"I was mad--insane.\"", "\"You have compromised yourself seriously.\"", "\"I was only Crown Prince then. I was young. I am but thirty now.\"", "\"It must be recovered.\"", "\"We have tried and failed.\"", "\"Your Majesty must pay. It must be bought.\"", "\"She will not sell.\"", "\"Stolen, then.\"", "\"Five attempts have been made. Twice burglars in my pay ransacked her house. Once we diverted her luggage when she travelled. Twice she has been waylaid. There has been no result.\"", "\"No sign of it?\"", "\"Absolutely none.\"", "Holmes laughed. \"It is quite a pretty little problem,\" said he.", "\"But a very serious one to me,\" returned the King reproachfully.", "\"Very, indeed. And what does she propose to do with the photograph?\"", "\"To ruin me.\"", "\"But how?\"", "\"I am about to be married.\"", "\"So I have heard.\"", "\"To Clotilde Lothman von Saxe-Meningen, second daughter of the King of Scandinavia. You may know the strict principles of her family. She is herself the very soul of delicacy. A shadow of a doubt as to my conduct would bring the matter to an end.\"", "\"And Irene Adler?\"", "\"Threatens to send them the photograph. And she will do it. I know that she will do it. You do not know her, but she has a soul of steel. She has the face of the most beautiful of women, and the mind of the most resolute of men. Rather than I should marry another woman, there are no lengths to which she would not go--none.\"", "\"You are sure that she has not sent it yet?\"", "\"I am sure.\"", "\"And why?\"", "\"Because she has said that she would send it on the day when the betrothal was publicly proclaimed. That will be next Monday.\"", "\"Oh, then we have three days yet,\" said Holmes with a yawn. \"That is very fortunate, as I have one or two matters of importance to look into just at present. Your Majesty will, of course, stay in London for the present?\"", "\"Certainly. You will find me at the Langham under the name of the Count Von Kramm.\"", "\"Then I shall drop you a line to let you know how we progress.\"", "\"Pray do so. I shall be all anxiety.\"", "\"Then, as to money?\"", "\"You have carte blanche.\"", "\"Absolutely?\"", "\"I tell you that I would give one of the provinces of my kingdom to have that photograph.\"", "\"And for present expenses?\"", "The King took a heavy chamois leather bag from under his cloak and laid it on the table.", "\"There are three hundred pounds in gold and seven hundred in notes,\" he said.", "Holmes scribbled a receipt upon a sheet of his note-book and handed it to him.", "\"And Mademoiselle's address?\" he asked.", "\"Is Briony Lodge, Serpentine Avenue, St. John's Wood.\"", "Holmes took a note of it. \"One other question,\" said he. \"Was the photograph a cabinet?\"", "\"It was.\"", "\"Then, good-night, your Majesty, and I trust that we shall soon have some good news for you. And good-night, Watson,\" he added, as the wheels of the royal brougham rolled down the street. \"If you will be good enough to call to-morrow afternoon at three o'clock I should like to chat this little matter over with you.\""]}, {"heading": "Part II", "paras": ["At three o'clock precisely I was at Baker Street, but Holmes had not yet returned. The landlady informed me that he had left the house shortly after eight o'clock in the morning. I sat down beside the fire, however, with the intention of awaiting him, however long he might be. I was already deeply interested in his inquiry, for, though it was surrounded by none of the grim and strange features which were associated with the two crimes which I have already recorded, still, the nature of the case and the exalted station of his client gave it a character of its own. Indeed, apart from the nature of the investigation which my friend had on hand, there was something in his masterly grasp of a situation, and his keen, incisive reasoning, which made it a pleasure to me to study his system of work, and to follow the quick, subtle methods by which he disentangled the most inextricable mysteries. So accustomed was I to his invariable success that the very possibility of his failing had ceased to enter into my head.", "It was close upon four before the door opened, and a drunken-looking groom, ill-kempt and side-whiskered, with an inflamed face and disreputable clothes, walked into the room. Accustomed as I was to my friend's amazing powers in the use of disguises, I had to look three times before I was certain that it was indeed he. With a nod he vanished into the bedroom, whence he emerged in five minutes tweed-suited and respectable, as of old. Putting his hands into his pockets, he stretched out his legs in front of the fire and laughed heartily for some minutes.", "\"Well, really!\" he cried, and then he choked and laughed again until he was obliged to lie back, limp and helpless, in the chair.", "\"What is it?\"", "\"It's quite too funny. I am sure you could never guess how I employed my morning, or what I ended by doing.\"", "\"I can't imagine. I suppose that you have been watching the habits, and perhaps the house, of Miss Irene Adler.\"", "\"Quite so; but the sequel was rather unusual. I will tell you, however. I left the house a little after eight o'clock this morning in the character of a groom out of work. There is a wonderful sympathy and freemasonry among horsey men. Be one of them, and you will know all that there is to know. I soon found Briony Lodge. It is a bijou villa, with a garden at the back, but built out in front right up to the road, two stories. Chubb lock to the door. Large sitting-room on the right side, well furnished, with long windows almost to the floor, and those preposterous English window fasteners which a child could open. Behind there was nothing remarkable, save that the passage window could be reached from the top of the coach-house. I walked round it and examined it closely from every point of view, but without noting anything else of interest.", "\"I then lounged down the street and found, as I expected, that there was a mews in a lane which runs down by one wall of the garden. I lent the ostlers a hand in rubbing down their horses, and received in exchange twopence, a glass of half and half, two fills of shag tobacco, and as much information as I could desire about Miss Adler, to say nothing of half a dozen other people in the neighbourhood in whom I was not in the least interested, but whose biographies I was compelled to listen to.\"", "\"And what of Irene Adler?\" I asked.", "\"Oh, she has turned all the men's heads down in that part. She is the daintiest thing under a bonnet on this planet. So say the Serpentine-mews, to a man. She lives quietly, sings at concerts, drives out at five every day, and returns at seven sharp for dinner. Seldom goes out at other times, except when she sings. Has only one male visitor, but a good deal of him. He is dark, handsome, and dashing, never calls less than once a day, and often twice. He is a Mr. Godfrey Norton, of the Inner Temple. See the advantages of a cabman as a confidant. They had driven him home a dozen times from Serpentine-mews, and knew all about him. When I had listened to all they had to tell, I began to walk up and down near Briony Lodge once more, and to think over my plan of campaign.", "\"This Godfrey Norton was evidently an important factor in the matter. He was a lawyer. That sounded ominous. What was the relation between them, and what the object of his repeated visits? Was she his client, his friend, or his mistress? If the former, she had probably transferred the photograph to his keeping. If the latter, it was less likely. On the issue of this question depended whether I should continue my work at Briony Lodge, or turn my attention to the gentleman's chambers in the Temple. It was a delicate point, and it widened the field of my inquiry. I fear that I bore you with these details, but I have to let you see my little difficulties, if you are to understand the situation.\"", "\"I am following you closely,\" I answered.", "\"I was still balancing the matter in my mind when a hansom cab drove up to Briony Lodge, and a gentleman sprang out. He was a remarkably handsome man, dark, aquiline, and moustached--evidently the man of whom I had heard. He appeared to be in a great hurry, shouted to the cabman to wait, and brushed past the maid who opened the door with the air of a man who was thoroughly at home.", "\"He was in the house about half an hour, and I could catch glimpses of him in the windows of the sitting-room, pacing up and down, talking excitedly, and waving his arms. Of her I could see nothing. Presently he emerged, looking even more flurried than before. As he stepped up to the cab, he pulled a gold watch from his pocket and looked at it earnestly, 'Drive like the devil,' he shouted, 'first to Gross & Hankey's in Regent Street, and then to the Church of St. Monica in the Edgeware Road. Half a guinea if you do it in twenty minutes!'", "\"Away they went, and I was just wondering whether I should not do well to follow them when up the lane came a neat little landau, the coachman with his coat only half-buttoned, and his tie under his ear, while all the tags of his harness were sticking out of the buckles. It hadn't pulled up before she shot out of the hall door and into it. I only caught a glimpse of her at the moment, but she was a lovely woman, with a face that a man might die for.", "\"'The Church of St. Monica, John,' she cried, 'and half a sovereign if you reach it in twenty minutes.'", "\"This was quite too good to lose, Watson. I was just balancing whether I should run for it, or whether I should perch behind her landau when a cab came through the street. The driver looked twice at such a shabby fare, but I jumped in before he could object. 'The Church of St. Monica,' said I, 'and half a sovereign if you reach it in twenty minutes.' It was twenty-five minutes to twelve, and of course it was clear enough what was in the wind.", "\"My cabby drove fast. I don't think I ever drove faster, but the others were there before us. The cab and the landau with their steaming horses were in front of the door when I arrived. I paid the man and hurried into the church. There was not a soul there save the two whom I had followed and a surpliced clergyman, who seemed to be expostulating with them. They were all three standing in a knot in front of the altar. I lounged up the side aisle like any other idler who has dropped into a church. Suddenly, to my surprise, the three at the altar faced round to me, and Godfrey Norton came running as hard as he could towards me.", "\"'Thank God,' he cried. 'You'll do. Come! Come!'", "\"'What then?' I asked.", "\"'Come, man, come, only three minutes, or it won't be legal.'", "\"I was half-dragged up to the altar, and before I knew where I was I found myself mumbling responses which were whispered in my ear, and vouching for things of which I knew nothing, and generally assisting in the secure tying up of Irene Adler, spinster, to Godfrey Norton, bachelor. It was all done in an instant, and there was the gentleman thanking me on the one side and the lady on the other, while the clergyman beamed on me in front. It was the most preposterous position in which I ever found myself in my life, and it was the thought of it that started me laughing just now. It seems that there had been some informality about their license, that the clergyman absolutely refused to marry them without a witness of some sort, and that my lucky appearance saved the bridegroom from having to sally out into the streets in search of a best man. The bride gave me a sovereign, and I mean to wear it on my watch-chain in memory of the occasion.\"", "\"This is a very unexpected turn of affairs,\" said I; \"and what then?\"", "\"Well, I found my plans very seriously menaced. It looked as if the pair might take an immediate departure, and so necessitate very prompt and energetic measures on my part. At the church door, however, they separated, he driving back to the Temple, and she to her own house. 'I shall drive out in the park at five as usual,' she said as she left him. I heard no more. They drove away in different directions, and I went off to make my own arrangements.\"", "\"Which are?\"", "\"Some cold beef and a glass of beer,\" he answered, ringing the bell. \"I have been too busy to think of food, and I am likely to be busier still this evening. By the way, Doctor, I shall want your co-operation.\"", "\"I shall be delighted.\"", "\"You don't mind breaking the law?\"", "\"Not in the least.\"", "\"Nor running a chance of arrest?\"", "\"Not in a good cause.\"", "\"Oh, the cause is excellent!\"", "\"Then I am your man.\"", "\"I was sure that I might rely on you.\"", "\"But what is it you wish?\"", "\"When Mrs. Turner has brought in the tray I will make it clear to you. Now,\" he said as he turned hungrily on the simple fare that our landlady had provided, \"I must discuss it while I eat, for I have not much time. It is nearly five now. In two hours we must be on the scene of action. Miss Irene, or Madame, rather, returns from her drive at seven. We must be at Briony Lodge to meet her.\"", "\"And what then?\"", "\"You must leave that to me. I have already arranged what is to occur. There is only one point on which I must insist. You must not interfere, come what may. You understand?\"", "\"I am to be neutral?\"", "\"To do nothing whatever. There will probably be some small unpleasantness. Do not join in it. It will end in my being conveyed into the house. Four or five minutes afterwards the sitting-room window will open. You are to station yourself close to that open window.\"", "\"Yes.\"", "\"You are to watch me, for I will be visible to you.\"", "\"Yes.\"", "\"And when I raise my hand--so--you will throw into the room what I give you to throw, and will, at the same time, raise the cry of fire. You quite follow me?\"", "\"Entirely.\"", "\"It is nothing very formidable,\" he said, taking a long cigar-shaped roll from his pocket. \"It is an ordinary plumber's smoke-rocket, fitted with a cap at either end to make it self-lighting. Your task is confined to that. When you raise your cry of fire, it will be taken up by quite a number of people. You may then walk to the end of the street, and I will rejoin you in ten minutes. I hope that I have made myself clear?\"", "\"I am to remain neutral, to get near the window, to watch you, and at the signal to throw in this object, then to raise the cry of fire, and to wait you at the corner of the street.\"", "\"Precisely.\"", "\"Then you may entirely rely on me.\"", "\"That is excellent. I think, perhaps, it is almost time that I prepare for the new role I have to play.\"", "He disappeared into his bedroom and returned in a few minutes in the character of an amiable and simple-minded Nonconformist clergyman. His broad black hat, his baggy trousers, his white tie, his sympathetic smile, and general look of peering and benevolent curiosity were such as Mr. John Hare alone could have equalled. It was not merely that Holmes changed his costume. His expression, his manner, his very soul seemed to vary with every fresh part that he assumed. The stage lost a fine actor, even as science lost an acute reasoner, when he became a specialist in crime.", "It was a quarter past six when we left Baker Street, and it still wanted ten minutes to the hour when we found ourselves in Serpentine Avenue. It was already dusk, and the lamps were just being lighted as we paced up and down in front of Briony Lodge, waiting for the coming of its occupant. The house was just such as I had pictured it from Sherlock Holmes' succinct description, but the locality appeared to be less private than I expected. On the contrary, for a small street in a quiet neighbourhood, it was remarkably animated. There was a group of shabbily dressed men smoking and laughing in a corner, a scissors-grinder with his wheel, two guardsmen who were flirting with a nurse-girl, and several well-dressed young men who were lounging up and down with cigars in their mouths.", "\"You see,\" remarked Holmes, as we paced to and fro in front of the house, \"this marriage rather simplifies matters. The photograph becomes a double-edged weapon now. The chances are that she would be as averse to its being seen by Mr. Godfrey Norton, as our client is to its coming to the eyes of his princess. Now the question is, Where are we to find the photograph?\"", "\"Where, indeed?\"", "\"It is most unlikely that she carries it about with her. It is cabinet size. Too large for easy concealment about a woman's dress. She knows that the King is capable of having her waylaid and searched. Two attempts of the sort have already been made. We may take it, then, that she does not carry it about with her.\"", "\"Where, then?\"", "\"Her banker or her lawyer. There is that double possibility. But I am inclined to think neither. Women are naturally secretive, and they like to do their own secreting. Why should she hand it over to anyone else? She could trust her own guardianship, but she could not tell what indirect or political influence might be brought to bear upon a business man. Besides, remember that she had resolved to use it within a few days. It must be where she can lay her hands upon it. It must be in her own house.\"", "\"But it has twice been burgled.\"", "\"Pshaw! They did not know how to look.\"", "\"But how will you look?\"", "\"I will not look.\"", "\"What then?\"", "\"I will get her to show me.\"", "\"But she will refuse.\"", "\"She will not be able to. But I hear the rumble of wheels. It is her carriage. Now carry out my orders to the letter.\"", "As he spoke the gleam of the side-lights of a carriage came round the curve of the avenue. It was a smart little landau which rattled up to the door of Briony Lodge. As it pulled up, one of the loafing men at the corner dashed forward to open the door in the hope of earning a copper, but was elbowed away by another loafer, who had rushed up with the same intention. A fierce quarrel broke out, which was increased by the two guardsmen, who took sides with one of the loungers, and by the scissors-grinder, who was equally hot upon the other side. A blow was struck, and in an instant the lady, who had stepped from her carriage, was the centre of a little knot of flushed and struggling men, who struck savagely at each other with their fists and sticks. Holmes dashed into the crowd to protect the lady; but just as he reached her he gave a cry and dropped to the ground, with the blood running freely down his face. At his fall the guardsmen took to their heels in one direction and the loungers in the other, while a number of better-dressed people, who had watched the scuffle without taking part in it, crowded in to help the lady and to attend to the injured man. Irene Adler, as I will still call her, had hurried up the steps; but she stood at the top with her superb figure outlined against the lights of the hall, looking back into the street.", "\"Is the poor gentleman much hurt?\" she asked.", "\"He is dead,\" cried several voices.", "\"No, no, there's life in him!\" shouted another. \"But he'll be gone before you can get him to hospital.\"", "\"He's a brave fellow,\" said a woman. \"They would have had the lady's purse and watch if it hadn't been for him. They were a gang, and a rough one, too. Ah, he's breathing now.\"", "\"He can't lie in the street. May we bring him in, marm?\"", "\"Surely. Bring him into the sitting-room. There is a comfortable sofa. This way, please!\"", "Slowly and solemnly he was borne into Briony Lodge and laid out in the principal room, while I still observed the proceedings from my post by the window. The lamps had been lit, but the blinds had not been drawn, so that I could see Holmes as he lay upon the couch. I do not know whether he was seized with compunction at that moment for the part he was playing, but I know that I never felt more heartily ashamed of myself in my life than when I saw the beautiful creature against whom I was conspiring, or the grace and kindliness with which she waited upon the injured man. And yet it would be the blackest treachery to Holmes to draw back now from the part which he had intrusted to me. I hardened my heart, and took the smoke-rocket from under my ulster. After all, I thought, we are not injuring her. We are but preventing her from injuring another.", "Holmes had sat up upon the couch, and I saw him motion like a man who is in need of air. A maid rushed across and threw open the window. At the same instant I saw him raise his hand and at the signal I tossed my rocket into the room with a cry of \"Fire!\" The word was no sooner out of my mouth than the whole crowd of spectators, well dressed and ill--gentlemen, ostlers, and servant-maids--joined in a general shriek of \"Fire!\" Thick clouds of smoke curled through the room and out at the open window. I caught a glimpse of rushing figures, and a moment later the voice of Holmes from within assuring them that it was a false alarm. Slipping through the shouting crowd I made my way to the corner of the street, and in ten minutes was rejoiced to find my friend's arm in mine, and to get away from the scene of uproar. He walked swiftly and in silence for some few minutes until we had turned down one of the quiet streets which lead towards the Edgeware Road.", "\"You did it very nicely, Doctor,\" he remarked. \"Nothing could have been better. It is all right.\"", "\"You have the photograph?\"", "\"I know where it is.\"", "\"And how did you find out?\"", "\"She showed me, as I told you she would.\"", "\"I am still in the dark.\"", "\"I do not wish to make a mystery,\" said he, laughing. \"The matter was perfectly simple. You, of course, saw that everyone in the street was an accomplice. They were all engaged for the evening.\"", "\"I guessed as much.\"", "\"Then, when the row broke out, I had a little moist red paint in the palm of my hand. I rushed forward, fell down, clapped my hand to my face, and became a piteous spectacle. It is an old trick.\"", "\"That also I could fathom.\"", "\"Then they carried me in. She was bound to have me in. What else could she do? And into her sitting-room, which was the very room which I suspected. It lay between that and her bedroom, and I was determined to see which. They laid me on a couch, I motioned for air, they were compelled to open the window, and you had your chance.\"", "\"How did that help you?\"", "\"It was all-important. When a woman thinks that her house is on fire, her instinct is at once to rush to the thing which she values most. It is a perfectly overpowering impulse, and I have more than once taken advantage of it. In the case of the Darlington substitution scandal it was of use to me, and also in the Arnsworth Castle business. A married woman grabs at her baby; an unmarried one reaches for her jewel-box. Now it was clear to me that our lady of to-day had nothing in the house more precious to her than what we are in quest of. She would rush to secure it. The alarm of fire was admirably done. The smoke and shouting were enough to shake nerves of steel. She responded beautifully. The photograph is in a recess behind a sliding panel just above the right bell-pull. She was there in an instant, and I caught a glimpse of it as she half-drew it out. When I cried out that it was a false alarm, she replaced it, glanced at the rocket, rushed from the room, and I have not seen her since. I rose, and, making my excuses, escaped from the house. I hesitated whether to attempt to secure the photograph at once; but the coachman had come in, and as he was watching me narrowly it seemed safer to wait. A little over-precipitance may ruin all.\"", "\"And now?\" I asked.", "\"Our quest is practically finished. I shall call with the King to-morrow, and with you, if you care to come with us. We will be shown into the sitting-room to wait for the lady, but it is probable that when she comes she may find neither us nor the photograph. It might be a satisfaction to his Majesty to regain it with his own hands.\"", "\"And when will you call?\"", "\"At eight in the morning. She will not be up, so that we shall have a clear field. Besides, we must be prompt, for this marriage may mean a complete change in her life and habits. I must wire to the King without delay.\"", "We had reached Baker Street and had stopped at the door. He was searching his pockets for the key when someone passing said:", "\"Good-night, Mister Sherlock Holmes.\"", "There were several people on the pavement at the time, but the greeting appeared to come from a slim youth in an ulster who had hurried by.", "\"I've heard that voice before,\" said Holmes, staring down the dimly lit street. \"Now, I wonder who the deuce that could have been.\""]}, {"heading": "Part III", "paras": ["I slept at Baker Street that night, and we were engaged upon our toast and coffee in the morning when the King of Bohemia rushed into the room.", "\"You have really got it!\" he cried, grasping Sherlock Holmes by either shoulder and looking eagerly into his face.", "\"Not yet.\"", "\"But you have hopes?\"", "\"I have hopes.\"", "\"Then, come. I am all impatience to be gone.\"", "\"We must have a cab.\"", "\"No, my brougham is waiting.\"", "\"Then that will simplify matters.\" We descended and started off once more for Briony Lodge.", "\"Irene Adler is married,\" remarked Holmes.", "\"Married! When?\"", "\"Yesterday.\"", "\"But to whom?\"", "\"To an English lawyer named Norton.\"", "\"But she could not love him.\"", "\"I am in hopes that she does.\"", "\"And why in hopes?\"", "\"Because it would spare your Majesty all fear of future annoyance. If the lady loves her husband, she does not love your Majesty. If she does not love your Majesty, there is no reason why she should interfere with your Majesty's plan.\"", "\"It is true. And yet--Well! I wish she had been of my own station! What a queen she would have made!\" He relapsed into a moody silence, which was not broken until we drew up in Serpentine Avenue.", "The door of Briony Lodge was open, and an elderly woman stood upon the steps. She watched us with a sardonic eye as we stepped from the brougham.", "\"Mr. Sherlock Holmes, I believe?\" said she.", "\"I am Mr. Holmes,\" answered my companion, looking at her with a questioning and rather startled gaze.", "\"Indeed! My mistress told me that you were likely to call. She left this morning with her husband by the 5:15 train from Charing Cross for the Continent.\"", "\"What!\" Sherlock Holmes staggered back, white with chagrin and surprise. \"Do you mean that she has left England?\"", "\"Never to return.\"", "\"And the papers?\" asked the King hoarsely. \"All is lost.\"", "\"We shall see.\" He pushed past the servant and rushed into the drawing-room, followed by the King and myself. The furniture was scattered about in every direction, with dismantled shelves and open drawers, as if the lady had hurriedly ransacked them before her flight. Holmes rushed at the bell-pull, tore back a small sliding shutter, and, plunging in his hand, pulled out a photograph and a letter. The photograph was of Irene Adler herself in evening dress, the letter was superscribed to \"Sherlock Holmes, Esq. To be left till called for.\" My friend tore it open and we all three read it together. It was dated at midnight of the preceding night and ran in this way:", "\"MY DEAR MR. SHERLOCK HOLMES,--You really did it very well. You took me in completely. Until after the alarm of fire, I had not a suspicion. But then, when I found how I had betrayed myself, I began to think. I had been warned against you months ago. I had been told that if the King employed an agent it would certainly be you. And your address had been given me. Yet, with all this, you made me reveal what you wanted to know. Even after I became suspicious, I found it hard to think evil of such a dear, kind old clergyman. But, you know, I have been trained as an actress myself. Male costume is nothing new to me. I often take advantage of the freedom which it gives. I sent John, the coachman, to watch you, ran up stairs, got into my walking-clothes, as I call them, and came down just as you departed.", "\"Well, I followed you to your door, and so made sure that I was really an object of interest to the celebrated Mr. Sherlock Holmes. Then I, rather imprudently, wished you good-night, and started for the Temple to see my husband.", "\"We both thought the best resource was flight, when pursued by so formidable an antagonist; so you will find the nest empty when you call to-morrow. As to the photograph, your client may rest in peace. I love and am loved by a better man than he. The King may do what he will without hindrance from one whom he has cruelly wronged. I keep it only to safeguard myself, and to preserve a weapon which will always secure me from any steps which he might take in the future. I leave a photograph which he might care to possess; and I remain, dear Mr. Sherlock Holmes,", "\"Very truly yours, \"IRENE NORTON, nee ADLER.\"", "\"What a woman--oh, what a woman!\" cried the King of Bohemia, when we had all three read this epistle. \"Did I not tell you how quick and resolute she was? Would she not have made an admirable queen? Is it not a pity that she was not on my level?\"", "\"From what I have seen of the lady she seems indeed to be on a very different level to your Majesty,\" said Holmes coldly. \"I am sorry that I have not been able to bring your Majesty's business to a more successful conclusion.\"", "\"On the contrary, my dear sir,\" cried the King; \"nothing could be more successful. I know that her word is inviolate. The photograph is now as safe as if it were in the fire.\"", "\"I am glad to hear your Majesty say so.\"", "\"I am immensely indebted to you. Pray tell me in what way I can reward you. This ring--\" He slipped an emerald snake ring from his finger and held it out upon the palm of his hand.", "\"Your Majesty has something which I should value even more highly,\" said Holmes.", "\"You have but to name it.\"", "\"This photograph!\"", "The King stared at him in amazement.", "\"Irene's photograph!\" he cried. \"Certainly, if you wish it.\"", "\"I thank your Majesty. Then there is no more to be done in the matter. I have the honour to wish you a very good-morning.\" He bowed, and, turning away without observing the hand which the King had stretched out to him, he set off in my company for his chambers.", "And that was how a great scandal threatened to affect the kingdom of Bohemia, and how the best plans of Mr. Sherlock Holmes were beaten by a woman's wit. He used to make merry over the cleverness of women, but I have not heard him do it of late. And when he speaks of Irene Adler, or when he refers to her photograph, it is always under the honourable title of the woman."]}]}, {"id": "pride", "title": "Pride and Prejudice", "author": "Jane Austen", "badge": "Grown-ups' Corner · Chapter 1", "note": "Chapter 1 — the Bennets hear that Netherfield is let at last. Public domain, via Project Gutenberg.", "sections": [{"heading": "Chapter 1", "paras": ["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.", "“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?”", "Mr. Bennet replied that he had not.", "“But it is,” returned she; “for Mrs. Long has just been here, and she told me all about it.”", "Mr. Bennet made no answer.", "“Do you not want to know who has taken it?” cried his wife impatiently.", "“You want to tell me, and I have no objection to hearing it.”", "This was invitation enough.", "“Why, my dear, you must know, Mrs. Long says that Netherfield is taken by a young man of large fortune from the north of England; that he came down on Monday in a chaise and four to see the place, and was so much delighted with it, that he agreed with Mr. Morris immediately; that he is to take possession before Michaelmas, and some of his servants are to be in the house by the end of next week.”", "“What is his name?”", "“Bingley.”", "“Is he married or single?”", "“Oh! Single, my dear, to be sure! A single man of large fortune; four or five thousand a year. What a fine thing for our girls!”", "“How so? How can it affect them?”", "“My dear Mr. Bennet,” replied his wife, “how can you be so tiresome! You must know that I am thinking of his marrying one of them.”", "“Is that his design in settling here?”", "“Design! Nonsense, how can you talk so! But it is very likely that he may fall in love with one of them, and therefore you must visit him as soon as he comes.”", "“I see no occasion for that. You and the girls may go, or you may send them by themselves, which perhaps will be still better, for as you are as handsome as any of them, Mr. Bingley may like you the best of the party.”", "“My dear, you flatter me. I certainly have had my share of beauty, but I do not pretend to be anything extraordinary now. When a woman has five grown-up daughters, she ought to give over thinking of her own beauty.”", "“In such cases, a woman has not often much beauty to think of.”", "“But, my dear, you must indeed go and see Mr. Bingley when he comes into the neighbourhood.”", "“It is more than I engage for, I assure you.”", "“But consider your daughters. Only think what an establishment it would be for one of them. Sir William and Lady Lucas are determined to go, merely on that account, for in general, you know, they visit no newcomers. Indeed you must go, for it will be impossible for us to visit him if you do not.”", "“You are over-scrupulous, surely. I dare say Mr. Bingley will be very glad to see you; and I will send a few lines by you to assure him of my hearty consent to his marrying whichever he chooses of the girls; though I must throw in a good word for my little Lizzy.”", "“I desire you will do no such thing. Lizzy is not a bit better than the others; and I am sure she is not half so handsome as Jane, nor half so good-humoured as Lydia. But you are always giving her the preference.”", "“They have none of them much to recommend them,” replied he; “they are all silly and ignorant like other girls; but Lizzy has something more of quickness than her sisters.”", "“Mr. Bennet, how can you abuse your own children in such a way? You take delight in vexing me. You have no compassion for my poor nerves.”", "“You mistake me, my dear. I have a high respect for your nerves. They are my old friends. I have heard you mention them with consideration these last twenty years at least.”", "“Ah, you do not know what I suffer.”", "“But I hope you will get over it, and live to see many young men of four thousand a year come into the neighbourhood.”", "“It will be no use to us, if twenty such should come, since you will not visit them.”", "“Depend upon it, my dear, that when there are twenty, I will visit them all.”", "Mr. Bennet was so odd a mixture of quick parts, sarcastic humour, reserve, and caprice, that the experience of three-and-twenty years had been insufficient to make his wife understand his character. Her mind was less difficult to develop. She was a woman of mean understanding, little information, and uncertain temper. When she was discontented, she fancied herself nervous. The business of her life was to get her daughters married; its solace was visiting and news."]}]}];
+
+/* ================= Sentence splitting ================= */
+var ABBR = ["Mr","Mrs","Ms","Dr","St","Jr","Sr","Prof","Capt","Lt","Col","Gen","Rev","Hon"];
+function splitSentences(text) {
+  var PH = "\u0001";
+  var t = " " + text + " ";
+  t = t.replace(/(\d)\.(\d)/g, "$1" + PH + "$2");
+  t = t.split("e.g.").join("e" + PH + "g" + PH).split("i.e.").join("i" + PH + "e" + PH)
+       .split("U.S.").join("U" + PH + "S" + PH).split("U.K.").join("U" + PH + "K" + PH);
+  ABBR.forEach(function (a) { t = t.split(a + ".").join(a + PH); });
+  var parts = t.match(/[^.!?…]+(?:[.!?…]+["'\u201D\u2019)]*)?/g) || [];
+  return parts.map(function (s) { return s.split(PH).join(".").trim(); })
+              .filter(function (s) { return s.length > 0; });
+}
+
+/* ================= Reader state ================= */
+var S = {
+  book: null, model: [], sents: [], spans: [],
+  idx: 0, playing: false, paused: false, gen: 0,
+  voice: null, voicesList: [], rate: 1, view: null,
+  timer: { endAt: 0, int: null }
+};
+var synth = window.speechSynthesis || null;
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ================= Positions (resume) ================= */
+function posKey(id) { return "aloud.pos." + id; }
+function savePos() {
+  if (!S.book || !S.sents.length) return;
+  try { localStorage.setItem(posKey(S.book.id), JSON.stringify({ i: S.idx, sec: S.sents[S.idx] ? S.sents[S.idx].sec : 0, t: Date.now() })); } catch (e) {}
+}
+function loadPos(id) { try { var v = localStorage.getItem(posKey(id)); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+window.addEventListener("beforeunload", savePos);
+
+/* ================= Shelf ================= */
+function bookStats(b) {
+  var words = 0;
+  b.sections.forEach(function (s) { s.paras.forEach(function (p) { words += p.split(/\s+/).length; }); });
+  return { words: words, mins: Math.max(1, Math.round(words / 150)) };
+}
+function makeCard(b, badgeText) {
+  var st = bookStats(b);
+  var card = document.createElement("div");
+  card.className = "bookcard";
+  card.innerHTML =
+    '<span class="b-badge">' + esc(badgeText) + '</span>' +
+    '<div class="b-title">' + esc(b.title) + '</div>' +
+    '<div class="b-author">' + esc(b.author) + '</div>' +
+    '<div class="b-note">' + esc(b.note || "") + ' About ' + st.mins + ' minutes of listening at normal speed.</div>' +
+    '<div class="b-resume" data-resume-for="' + esc(b.id) + '" hidden></div>';
+  var btn = document.createElement("a");
+  btn.className = "btn small"; btn.href = "#reader"; btn.textContent = "▶ Listen";
+  btn.addEventListener("click", function (ev) { ev.preventDefault(); openBook(b); });
+  card.appendChild(btn);
+  return card;
+}
+function refreshResumeLabels() {
+  document.querySelectorAll("[data-resume-for]").forEach(function (el) {
+    var pos = loadPos(el.getAttribute("data-resume-for"));
+    if (pos && pos.i > 0) { el.hidden = false; el.textContent = "📍 You have a place saved in this one — Listen picks up right there."; }
+    else { el.hidden = true; }
+  });
+}
+var shelfEl = $("shelf");
+LIBRARY.forEach(function (b) { shelfEl.appendChild(makeCard(b, b.badge)); });
+
+/* ================= Opening a book ================= */
+function buildModel(book) {
+  S.sents = []; S.model = [];
+  book.sections.forEach(function (sec, si) {
+    var mSec = { heading: sec.heading, paras: [] };
+    sec.paras.forEach(function (p) {
+      var idxs = [];
+      splitSentences(p).forEach(function (s) { idxs.push(S.sents.length); S.sents.push({ sec: si, text: s }); });
+      if (idxs.length) mSec.paras.push(idxs);
+    });
+    S.model.push(mSec);
+  });
+}
+function renderBook() {
+  var pages = $("pages");
+  pages.innerHTML = ""; S.spans = [];
+  var sel = $("secSelect"); sel.innerHTML = "";
+  S.model.forEach(function (sec, si) {
+    var opt = document.createElement("option");
+    opt.value = si; opt.textContent = sec.heading; sel.appendChild(opt);
+    var h = document.createElement("h4"); h.textContent = sec.heading; pages.appendChild(h);
+    sec.paras.forEach(function (idxs) {
+      var p = document.createElement("p");
+      idxs.forEach(function (gi) {
+        var sp = document.createElement("span");
+        sp.className = "sent"; sp.textContent = S.sents[gi].text + " ";
+        sp.title = "Tap to read from here";
+        sp.addEventListener("click", function () { jumpTo(gi); });
+        S.spans[gi] = sp; p.appendChild(sp);
+      });
+      pages.appendChild(p);
+    });
+  });
+  applyView();
+}
+function openBook(book) {
+  stopReading();
+  S.book = book;
+  buildModel(book);
+  renderBook();
+  $("nowTitle").textContent = book.title;
+  $("nowAuthor").textContent = book.author || "";
+  var pos = loadPos(book.id);
+  var note = $("resumeNote");
+  if (pos && pos.i > 0 && pos.i < S.sents.length) {
+    S.idx = pos.i;
+    note.hidden = false;
+    note.textContent = "📍 Picked up where you left off — " + book.sections[pos.sec].heading + ", sentence " + (pos.i + 1) + " of " + S.sents.length + ". Press play whenever you're ready.";
+  } else {
+    S.idx = 0; note.hidden = true;
+  }
+  markHL(false);
+  updateProgress();
+  $("reader").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ================= View: spread / single ================= */
+function applyView() {
+  var spread = S.view ? S.view === "spread" : window.matchMedia("(min-width: 900px)").matches;
+  $("pages").className = "pages " + (spread ? "spread" : "single");
+  $("bookframe").classList.toggle("spread", spread);
+  $("viewSpread").classList.toggle("on", spread);
+  $("viewSingle").classList.toggle("on", !spread);
+}
+$("viewSpread").addEventListener("click", function () { S.view = "spread"; applyView(); });
+$("viewSingle").addEventListener("click", function () { S.view = "single"; applyView(); });
+window.addEventListener("resize", function () { if (!S.view) applyView(); });
+
+/* ================= Playback ================= */
+function markHL(scroll) {
+  S.spans.forEach(function (sp, i) { if (sp) sp.classList.toggle("hl", i === S.idx); });
+  var sp = S.spans[S.idx];
+  if (sp && scroll) sp.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (S.sents[S.idx]) $("secSelect").value = S.sents[S.idx].sec;
+}
+function updateProgress() {
+  var el = $("progress");
+  if (!S.book) { el.textContent = "Pick a book above, then press play."; return; }
+  var cur = S.sents[S.idx];
+  var pageNote = "";
+  if (S.book.kind === "scanned" && cur) pageNote = " · 📖 Page " + (cur.sec + 1) + " of " + S.book.sections.length + " — follow along in your copy";
+  el.textContent = S.book.title + " — sentence " + (S.idx + 1) + " of " + S.sents.length + (cur ? " · " + S.book.sections[cur.sec].heading : "") + pageNote;
+}
+function speakCurrent() {
+  if (!synth || !S.sents.length) return;
+  S.gen++;
+  var gen = S.gen;
+  var u = new SpeechSynthesisUtterance(S.sents[S.idx].text);
+  if (S.voice) u.voice = S.voice;
+  u.lang = (S.voice && S.voice.lang) || "en-US";
+  u.rate = S.rate;
+  u.onend = function () { if (S.playing && gen === S.gen) advance(); };
+  u.onerror = function (e) {
+    if (e.error === "canceled" || e.error === "interrupted") return;
+    if (e.error === "not-allowed" || e.error === "synthesis-unavailable" || e.error === "audio-busy" || e.error === "language-unavailable" || e.error === "voice-unavailable") {
+      /* Fatal on this device — stop and say so plainly instead of silently flipping pages. */
+      S.playing = false; S.paused = false; S.gen++;
+      var b = $("playBtn"); if (b) b.textContent = "▶";
+      $("progress").textContent = "Your phone's voice couldn't start reading just now. Try tapping play once more — if it still won't read, open this page in Safari or Chrome and tap play there.";
+      return;
+    }
+    if (S.playing && gen === S.gen) advance();
+  };
+  markHL(true); updateProgress(); savePos();
+  /* iOS Safari silently drops an utterance that is spoken in the same tick as a
+     cancel() — the pending cancel kills it, no sound, no error. So: when the
+     queue is idle (the normal Play tap and sentence-to-sentence chaining), speak
+     immediately with NO cancel first — this also keeps the first speak inside
+     the tap gesture, which iOS requires. Only cancel when something really is
+     queued, and then let the cancel flush before speaking (speech is already
+     unlocked by then, so the short delay is safe). */
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    setTimeout(function () {
+      if (!S.playing || gen !== S.gen) return;
+      try { synth.resume(); } catch (e) {}
+      synth.speak(u);
+    }, 60);
+  } else {
+    try { synth.resume(); } catch (e) {} /* un-stick an iOS queue left paused */
+    synth.speak(u);
+  }
+}
+function advance() {
+  if (S.idx < S.sents.length - 1) { S.idx++; speakCurrent(); }
+  else {
+    stopReading();
+    $("progress").textContent = "Finished — " + S.book.title + ". Pick another book any time.";
+    try { localStorage.removeItem(posKey(S.book.id)); } catch (e) {}
+    refreshResumeLabels();
+  }
+}
+function playReading() {
+  if (!S.book) { $("progress").textContent = "Pick a book from the shelf first — or scan a cover, scan pages, add a file, or paste your own text."; return; }
+  if (!synth) { $("progress").textContent = "This browser doesn't offer read-aloud voices — try Chrome, Edge, or Safari."; return; }
+  loadVoices(); /* warm the voice list inside the tap — iOS often has none ready at page load */
+  S.playing = true;
+  $("playBtn").textContent = "⏸";
+  if (S.paused) {
+    /* Resume the paused utterance where it left off (iOS pattern: resume(),
+       never cancel + re-speak). If the queue lost it, start the sentence fresh. */
+    S.paused = false;
+    var held = false;
+    try { held = !!synth.paused; } catch (e) {}
+    try { synth.resume(); } catch (e) {}
+    if (!held && !synth.speaking && !synth.pending) speakCurrent();
+    return;
+  }
+  speakCurrent();
+}
+function pauseReading() {
+  S.playing = false; S.paused = true;
+  if (synth) { try { synth.pause(); } catch (e) {} }
+  $("playBtn").textContent = "▶";
+  savePos();
+}
+function stopReading() {
+  S.playing = false; S.paused = false; S.gen++;
+  if (synth) synth.cancel();
+  var b = $("playBtn"); if (b) b.textContent = "▶";
+}
+$("playBtn").addEventListener("click", function () { S.playing ? pauseReading() : playReading(); });
+
+function sectionStart(si) {
+  for (var i = 0; i < S.sents.length; i++) { if (S.sents[i].sec === si) return i; }
+  return 0;
+}
+function jumpTo(i) {
+  if (!S.sents.length) return;
+  var was = S.playing;
+  S.idx = Math.max(0, Math.min(i, S.sents.length - 1));
+  if (S.paused) { /* the paused utterance is for the old spot — drop it so Play starts here */
+    S.paused = false; S.gen++;
+    if (synth) synth.cancel();
+  }
+  if (was) speakCurrent(); else { markHL(true); updateProgress(); savePos(); }
+}
+$("prevSec").addEventListener("click", function () {
+  if (!S.sents.length) return;
+  var cur = S.sents[S.idx].sec;
+  if (S.idx - sectionStart(cur) > 2) jumpTo(sectionStart(cur));
+  else if (cur > 0) jumpTo(sectionStart(cur - 1));
+});
+$("nextSec").addEventListener("click", function () {
+  if (!S.sents.length) return;
+  var cur = S.sents[S.idx].sec;
+  if (cur < S.book.sections.length - 1) jumpTo(sectionStart(cur + 1));
+});
+$("secSelect").addEventListener("change", function () { jumpTo(sectionStart(+this.value)); });
+
+/* ================= Voices ================= */
+function loadVoices() {
+  if (!synth) return;
+  var vs = synth.getVoices();
+  var sel = $("voiceSel");
+  var prevName = S.voice ? S.voice.name : (sel.value ? (S.voicesList[+sel.value] || {}).name : null);
+  S.voicesList = vs.slice().sort(function (a, b) {
+    var ae = /^en/i.test(a.lang || "") ? 0 : 1, be = /^en/i.test(b.lang || "") ? 0 : 1;
+    return ae - be || a.name.localeCompare(b.name);
+  });
+  sel.innerHTML = "";
+  if (!S.voicesList.length) {
+    var o = document.createElement("option"); o.textContent = "Default voice"; sel.appendChild(o);
+    S.voice = null; return;
+  }
+  S.voicesList.forEach(function (v, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = v.name + (/premium|enhanced|neural|google/i.test(v.name) ? " ⭐" : "") + " (" + v.lang + ")";
+    sel.appendChild(o);
+  });
+  var pick = 0;
+  /* Default pick: the system default voice, else an on-device English voice.
+     Alphabetical-first on iOS can be a novelty or not-yet-downloaded voice,
+     which fails silently — the default/local voice always speaks. */
+  S.voicesList.forEach(function (v, i) { if (v.default) pick = i; });
+  if (!S.voicesList[pick] || !S.voicesList[pick].default) {
+    S.voicesList.forEach(function (v, i) { if (/^en/i.test(v.lang || "") && v.localService) pick = i; });
+  }
+  S.voicesList.forEach(function (v, i) { if (prevName && v.name === prevName) pick = i; });
+  sel.value = pick;
+  S.voice = S.voicesList[pick];
+}
+if (synth) { loadVoices(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = loadVoices; }
+/* iOS frequently returns an empty voice list until the first user touch —
+   warm it up on the first tap anywhere so voices are ready by Play time. */
+if (synth) {
+  var warmVoicesOnce = function () {
+    loadVoices();
+    window.removeEventListener("pointerdown", warmVoicesOnce);
+    window.removeEventListener("touchend", warmVoicesOnce);
+  };
+  window.addEventListener("pointerdown", warmVoicesOnce);
+  window.addEventListener("touchend", warmVoicesOnce);
+}
+$("voiceSel").addEventListener("change", function () {
+  S.voice = S.voicesList[+this.value] || null;
+  if (S.playing) speakCurrent();
+});
+
+/* ================= Speed (0.5×–3×) ================= */
+$("rateRange").addEventListener("input", function () {
+  S.rate = parseFloat(this.value);
+  $("rateVal").textContent = S.rate.toFixed(2) + "×";
+});
+$("rateRange").addEventListener("change", function () { if (S.playing) speakCurrent(); });
+
+/* ================= Sleep timer ================= */
+$("timerSel").addEventListener("change", function () {
+  var mins = +this.value;
+  clearInterval(S.timer.int);
+  $("timerLeft").textContent = "";
+  if (!mins) return;
+  S.timer.endAt = Date.now() + mins * 60000;
+  S.timer.int = setInterval(function () {
+    var left = S.timer.endAt - Date.now();
+    if (left <= 0) {
+      clearInterval(S.timer.int);
+      $("timerLeft").textContent = "🌙 Timer done — reading paused. Good night.";
+      $("timerSel").value = "0";
+      if (S.playing) pauseReading();
+      return;
+    }
+    var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    $("timerLeft").textContent = "🌙 " + m + ":" + (s < 10 ? "0" : "") + s + " left";
+  }, 500);
+});
+</script>
+
+<script>
+/* ================= Bring your own: parse raw text into a book ================= */
+function unwrapLines(lines) {
+  var paras = [], cur = [];
+  lines.forEach(function (ln) {
+    var s = ln.trim();
+    if (!s) { if (cur.length) { paras.push(cur.join(" ")); cur = []; } return; }
+    if (/^[\*\s]+$/.test(s)) { if (cur.length) { paras.push(cur.join(" ")); cur = []; } return; }
+    if (s.indexOf("[Illustration") === 0) return;
+    cur.push(s);
+  });
+  if (cur.length) paras.push(cur.join(" "));
+  return paras.map(function (p) { return p.replace(/\s+/g, " ").replace(/_/g, "").trim(); }).filter(Boolean);
+}
+function textToBook(title, author, raw, id) {
+  var start = raw.search(/\*\*\* START OF (THE|THIS) PROJECT GUTENBERG/);
+  if (start >= 0) { var nl = raw.indexOf("\n", start); raw = raw.slice(nl + 1); }
+  var end = raw.search(/\*\*\* END OF (THE|THIS) PROJECT GUTENBERG/);
+  if (end >= 0) raw = raw.slice(0, end);
+  var lines = raw.split(/\r?\n/);
+  var headRe = /^(CHAPTER\s+[IVXLC0-9]+\b.*|Chapter\s+\d+\b.*|ADVENTURE\s+[IVXLC]+\..*|[IVXLC]{1,5}\.\s+[A-Z][A-Z0-9 '’\-]{3,})$/;
+  var rawSections = [], cur = { heading: "Beginning", lines: [] };
+  lines.forEach(function (ln) {
+    var s = ln.trim();
+    if (headRe.test(s) && s.length < 90) { rawSections.push(cur); cur = { heading: s.replace(/\s+/g, " "), lines: [] }; return; }
+    cur.lines.push(ln);
+  });
+  rawSections.push(cur);
+  var sections = rawSections.map(function (rs) { return { heading: rs.heading, paras: unwrapLines(rs.lines) }; })
+                             .filter(function (s) { return s.paras.length; });
+  /* Drop a short front-matter stub when real sections exist. */
+  if (sections.length > 1 && sections[0].heading === "Beginning" &&
+      sections[0].paras.join(" ").split(/\s+/).length < 40) sections.shift();
+  /* Contents pages repeat chapter headings — keep the longer section per heading. */
+  var byHead = {}, order = [];
+  sections.forEach(function (s) {
+    var k = s.heading.toLowerCase();
+    var w = s.paras.join(" ").length;
+    if (!byHead[k]) { byHead[k] = { s: s, w: w }; order.push(k); }
+    else if (w > byHead[k].w) byHead[k] = { s: s, w: w };
+  });
+  sections = order.map(function (k) { return byHead[k].s; });
+  if (!sections.length) sections = [{ heading: "Full text", paras: unwrapLines(lines) }];
+  return { id: id, title: title, author: author, sections: sections };
+}
+function hashId(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; }
+  return "own-" + Math.abs(h).toString(36);
+}
+function openOwnBook(book, rawText) {
+  try {
+    localStorage.setItem("aloud.own." + book.id, rawText);
+    localStorage.setItem("aloud.ownmeta." + book.id, JSON.stringify({ title: book.title, author: book.author }));
+  } catch (e) { /* storage full or blocked — the book still reads this session */ }
+  addOwnCard(book);
+  openBook(book);
+  refreshResumeLabels();
+}
+function addOwnCard(book) {
+  if (document.querySelector('[data-own-card="' + book.id + '"]')) return;
+  var card = makeCard(book, "Your book · saved on this device");
+  card.setAttribute("data-own-card", book.id);
+  shelfEl.appendChild(card);
+}
+function restoreOwnShelf() {
+  var keys = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("aloud.ownmeta.") === 0) keys.push(k); } } catch (e) {}
+  keys.forEach(function (k) {
+    try {
+      var id = k.slice("aloud.ownmeta.".length);
+      var meta = JSON.parse(localStorage.getItem(k));
+      var raw = localStorage.getItem("aloud.own." + id);
+      if (!raw) return;
+      addOwnCard(textToBook(meta.title, meta.author, raw, id));
+    } catch (e) {}
+  });
+}
+restoreOwnShelf();
+refreshResumeLabels();
+applyView();
+if (!synth) $("progress").textContent = "This browser doesn't offer read-aloud voices — try Chrome, Edge, or Safari to hear the reader.";
+
+/* Paste your own text */
+$("pasteBtn").addEventListener("click", function () {
+  var text = $("pasteText").value.trim();
+  if (text.length < 40) { $("progress").textContent = "Paste a little more text than that — a paragraph or two at least."; return; }
+  openOwnBook(textToBook("Your pasted text", "", text, hashId(text.slice(0, 500))), text);
+});
+/* Upload a .txt file you own */
+$("txtInput").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  $("txtStatus").textContent = "Loading " + f.name + "…";
+  f.text().then(function (text) {
+    if (!text || text.trim().length < 40) { $("txtStatus").textContent = "That file looks empty — try another."; return; }
+    var title = f.name.replace(/\.txt$/i, "").replace(/[_-]+/g, " ").trim() || "Your book";
+    $("txtStatus").textContent = "Loaded — press play in the reader.";
+    openOwnBook(textToBook(title, "", text, hashId(f.name + ":" + text.slice(0, 300))), text);
+  }).catch(function () { $("txtStatus").textContent = "That file wouldn't open — a plain .txt works best."; });
+});
+
+/* ================= Scan a cover ================= */
+function loadScript(src, timeoutMs) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement("script");
+    s.src = src;
+    var to = setTimeout(function () { rej(new Error("timeout")); }, timeoutMs || 25000);
+    s.onload = function () { clearTimeout(to); res(); };
+    s.onerror = function () { clearTimeout(to); rej(new Error("load")); };
+    document.head.appendChild(s);
+  });
+}
+function setScanStatus(t) { $("scanStatus").textContent = t; }
+function titleCase(s) {
+  if (!s) return "";
+  var letters = s.replace(/[^A-Za-z]/g, "");
+  if (letters.length && letters === letters.toUpperCase()) {
+    return s.toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+  }
+  return s;
+}
+function guessFromCover(text) {
+  var lines = text.split(/\r?\n/).map(function (s) { return s.trim(); })
+                  .filter(function (s) { return s.length >= 2 && /[A-Za-z]/.test(s); });
+  var title = "", author = "";
+  lines.forEach(function (ln) { var m = ln.match(/^by\s+(.+)$/i); if (m && !author) author = m[1].trim(); });
+  var cands = lines.filter(function (ln) { return !/^by\s/i.test(ln); });
+  cands.sort(function (a, b) { return b.replace(/[^A-Za-z]/g, "").length - a.replace(/[^A-Za-z]/g, "").length; });
+  if (cands.length) title = cands[0];
+  if (!author && lines.length > 1) { var last = lines[lines.length - 1]; if (last !== title) author = last; }
+  return { title: titleCase(title), author: titleCase(author) };
+}
+function showScanFields(t, a) {
+  $("scanFields").hidden = false;
+  if (t) $("scanTitle").value = t;
+  if (a) $("scanAuthor").value = a;
+}
+/* Shared in-browser OCR (lazy-loaded tesseract.js) — used by the cover
+   scan and by page scanning. The photo never leaves the device. */
+async function ocrImage(file, onProgress) {
+  if (!window.Tesseract) await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js");
+  var res = await Tesseract.recognize(file, "eng", {
+    logger: function (m) { if (m.status === "recognizing text" && onProgress) onProgress(Math.round(m.progress * 100)); }
+  });
+  return (res && res.data && res.data.text) || "";
+}
+async function runOCR(file) {
+  $("scanResult").innerHTML = "";
+  setScanStatus("Reading the cover…");
+  try {
+    var text = await ocrImage(file, function (p) { setScanStatus("Reading the cover… " + p + "%"); });
+    var g = guessFromCover(text);
+    showScanFields(g.title, g.author);
+    setScanStatus(text.trim()
+      ? "Here's what we read off the cover — fix anything that's off, then tap Find this book."
+      : "We couldn't read much off that photo — type the title and author and we'll still look it up.");
+  } catch (e) {
+    showScanFields("", "");
+    setScanStatus("Cover reading didn't work on this device — no problem: type the title and author instead, then tap Find this book.");
+  }
+}
+$("coverInput").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  if (f) runOCR(f);
+});
+
+/* Matching: starter shelf first, then the public-domain library (Gutendex) */
+function norm(s) {
+  return (s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\b(the|a|an|of)\b/g, " ").replace(/\s+/g, " ").trim();
+}
+function tokenOverlap(a, b) {
+  var A = norm(a).split(" ").filter(Boolean), B = {};
+  norm(b).split(" ").filter(Boolean).forEach(function (w) { B[w] = 1; });
+  if (!A.length) return 0;
+  var hit = 0;
+  A.forEach(function (w) { if (B[w]) hit++; });
+  return hit / A.length;
+}
+function resultBox(kind, html) { return '<div class="result-box ' + kind + '">' + html + '</div>'; }
+
+$("findBtn").addEventListener("click", async function () {
+  var title = $("scanTitle").value.trim();
+  var author = $("scanAuthor").value.trim();
+  var box = $("scanResult");
+  if (!title) { box.innerHTML = resultBox("plain", "<p>Type at least the book's title, then tap Find this book.</p>"); return; }
+
+  /* (a0) Kids Shelf first — a scanned children's classic loads straight from the shelf */
+  if (typeof KIDS_CATALOG !== "undefined") {
+    var kBest = null, kScore = 0;
+    KIDS_CATALOG.forEach(function (b) {
+      var sc = Math.max(tokenOverlap(title, b.title), tokenOverlap(title + " " + author, b.title + " " + b.author));
+      if (sc > kScore) { kScore = sc; kBest = b; }
+    });
+    if (kBest && kScore >= 0.6) {
+      box.innerHTML = resultBox("good",
+        "<p><b>That&rsquo;s a Kids Shelf book.</b><br>" + esc(kBest.title) + " by " + esc(kBest.author) + " is a public-domain children&rsquo;s classic (" + esc(kBest.band) + "), so the whole book loads free — no cover-photo tricks, the real text.</p>");
+      var kBtn = document.createElement("button");
+      kBtn.className = "btn small"; kBtn.type = "button"; kBtn.textContent = "🧒 Read it to me";
+      kBtn.addEventListener("click", function () { loadKidsBook(kBest, kBtn); });
+      box.firstChild.appendChild(kBtn);
+      return;
+    }
+  }
+
+  /* (a) starter shelf */
+  var best = null, bestScore = 0;
+  LIBRARY.forEach(function (b) {
+    var sc = Math.max(tokenOverlap(title, b.title), tokenOverlap(title + " " + author, b.title + " " + b.author));
+    if (sc > bestScore) { bestScore = sc; best = b; }
+  });
+  if (best && bestScore >= 0.6) {
+    box.innerHTML = resultBox("good",
+      "<p><b>Good news — that one's already on the starter shelf.</b><br>" + esc(best.title) + " by " + esc(best.author) + ", free to hear in full.</p>");
+    var btn = document.createElement("button");
+    btn.className = "btn small"; btn.type = "button"; btn.textContent = "▶ Listen to it now";
+    btn.addEventListener("click", function () { openBook(best); });
+    box.firstChild.appendChild(btn);
+    return;
+  }
+
+  /* (b) public-domain lookup */
+  box.innerHTML = resultBox("plain", "<p>Looking for <b>" + esc(title) + "</b> in the public-domain library…</p>");
+  var hit = null, fmtUrl = null;
+  try {
+    var r = await fetch("https://gutendex.com/books?search=" + encodeURIComponent((title + " " + author).trim()));
+    var j = await r.json();
+    (j.results || []).some(function (bk) {
+      var fmts = bk.formats || {};
+      var url = fmts["text/plain; charset=utf-8"] || fmts["text/plain; charset=us-ascii"] || fmts["text/plain"];
+      if (url && !/\.zip$/i.test(url)) { hit = bk; fmtUrl = url; return true; }
+      return false;
+    });
+  } catch (e) {
+    box.innerHTML = resultBox("bad", "<p>The lookup didn't go through just now — check your connection and try again, or use the paste and file routes: they always work.</p>");
+    return;
+  }
+
+  if (hit) {
+    var hitAuthor = (hit.authors || []).map(function (a) { return a.name; }).join(", ");
+    var isKidsHit = (hit.subjects || []).some(function (s) { return /child|juvenile/i.test(s); });
+    box.innerHTML = resultBox("good",
+      "<p><b>We found the full book — free and legal to read aloud.</b><br>" + esc(hit.title) +
+      (hitAuthor ? " by " + esc(hitAuthor) : "") + " is a public-domain book, so Aloud can load the whole text, free." +
+      (isKidsHit ? " <b>It&rsquo;s a children&rsquo;s book, too</b> — you&rsquo;ll find more like it on the Kids Shelf below." : "") + "</p>");
+    var loadBtn = document.createElement("button");
+    loadBtn.className = "btn small"; loadBtn.type = "button"; loadBtn.textContent = "Load the full book";
+    loadBtn.addEventListener("click", function () { loadPDBook(hit, fmtUrl, box); });
+    box.firstChild.appendChild(loadBtn);
+    return;
+  }
+
+  /* (c) recognized, but no legal full text exists to pull */
+  box.innerHTML = resultBox("plain",
+    "<p><b>We recognized the book</b> — but we can't pull its text from a cover photo. Current books are sold as audiobooks by the publisher, and their text isn't ours to take.</p>" +
+    "<p style='margin-top:.5em'>Own a copy as a file? Add it right here and Aloud will read it to you at any speed. Have it in print instead? Scan its pages one at a time — your copy, read your way.</p>");
+  var ownBtn = document.createElement("button");
+  ownBtn.className = "btn small brown"; ownBtn.type = "button"; ownBtn.textContent = "Add your own copy";
+  ownBtn.addEventListener("click", function () { $("txtInput").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  box.firstChild.appendChild(ownBtn);
+  var scanBtn = document.createElement("button");
+  scanBtn.className = "btn small"; scanBtn.type = "button"; scanBtn.textContent = "📖 Scan its pages instead";
+  scanBtn.style.marginLeft = "8px";
+  scanBtn.addEventListener("click", function () {
+    $("pageScanTitle").value = title;
+    $("pageScanAuthor").value = author;
+    $("pageScanCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    setPageScanStatus("Title and author filled in from the cover — tap Start this book, then photograph the pages one at a time.");
+  });
+  box.firstChild.appendChild(scanBtn);
+});
+
+async function loadPDBook(meta, url, box) {
+  box.innerHTML = resultBox("plain", "<p>Fetching the full text of <b>" + esc(meta.title) + "</b>…</p>");
+  var urls = [url];
+  var m = String(url).match(/cache\/epub\/(\d+)\/pg\d+\.txt/);
+  if (m) urls.push("https://www.gutenberg.org/files/" + m[1] + "/" + m[1] + "-0.txt");
+  var text = null;
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var r = await fetch(urls[i]);
+      if (r.ok) { var t = await r.text(); if (t && t.length > 1500) { text = t; break; } }
+    } catch (e) { /* try the next source */ }
+  }
+  if (!text) {
+    box.innerHTML = resultBox("bad", "<p>We found the book, but the free copy wouldn't download just now. The paste and file routes will still read it to you — and the starter shelf above works right away.</p>");
+    return;
+  }
+  var author = (meta.authors || []).map(function (a) { return a.name; }).join(", ");
+  var book = textToBook(meta.title, author, text, "pd-" + meta.id);
+  box.innerHTML = resultBox("good", "<p><b>Loaded.</b> " + esc(meta.title) + " is open in the reader — choose a voice, set your speed, and press play. It's saved under Your books on this device.</p>");
+  openOwnBook(book, text);
+}
+
+/* ================= Scan pages of your own book =================
+   The reader photographs pages of a book they physically own, one at a
+   time. Each photo is OCR'd in this browser (the same lazy-loaded
+   tesseract.js as the cover scan) and the words — never the photo —
+   are kept, in order, on this device only. Storage holds TEXT only:
+   aloud.scan.<id> = { title, author, pages: [raw OCR text per page] }.
+   Cleanup runs at book-build time, so re-scans and deletions stay
+   consistent and running heads are judged against the whole book. */
+var SCAN_KEY = "aloud.scan.";
+var scanSession = null;    /* { id, title, author, pages: [rawText, ...] } */
+var scanPending = null;    /* { mode: "append"|"replace", index, text } awaiting Keep/Discard */
+var scanReplaceIndex = -1; /* page the next photo replaces; -1 = append */
+var scanLastPhoto = null;  /* data URL of the latest page photo — memory only, never stored */
+
+function setPageScanStatus(t) { $("pageScanStatus").textContent = t; }
+function scanWordCount(text) {
+  var t = (text || "").replace(/\s+/g, " ").trim();
+  return t ? t.split(" ").length : 0;
+}
+function saveScanRecord() {
+  if (!scanSession) return;
+  try {
+    localStorage.setItem(SCAN_KEY + scanSession.id, JSON.stringify({
+      title: scanSession.title, author: scanSession.author, pages: scanSession.pages
+    }));
+  } catch (e) {
+    setPageScanStatus("This device's storage for Aloud is full, so this book can't be saved here — it will still read for now, but it won't be here on your next visit.");
+  }
+}
+function loadScanRecord(id) {
+  try { var v = localStorage.getItem(SCAN_KEY + id); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+function listScanRecords() {
+  var out = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(SCAN_KEY) === 0) {
+        var rec = loadScanRecord(k.slice(SCAN_KEY.length));
+        if (rec && rec.title) out.push({ id: k.slice(SCAN_KEY.length), title: rec.title, author: rec.author || "", pages: rec.pages || [] });
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+
+/* ---- OCR cleanup: make scanned pages read like a book, not a scan ----
+   Input: the raw OCR text of every page, in order.
+   Output: one array of paragraphs per page. */
+function cleanScannedPages(rawPages) {
+  var pageLines = (rawPages || []).map(function (raw) {
+    return String(raw || "").replace(/\r\n?/g, "\n").split("\n");
+  });
+  function firstTextLine(lines) { for (var i = 0; i < lines.length; i++) { if (lines[i].trim()) return lines[i].trim(); } return ""; }
+  function lastTextLine(lines) { for (var i = lines.length - 1; i >= 0; i--) { if (lines[i].trim()) return lines[i].trim(); } return ""; }
+  /* A running head/foot repeats word for word at the top or bottom of
+     many pages. Conservative on purpose: only an exact repeat, on at
+     least 3 pages and at least half the book, is ever dropped — a line
+     that varies at all (a header with its page number attached, say)
+     is left exactly where it is. */
+  var n = pageLines.length;
+  var need = Math.max(3, Math.ceil(n / 2));
+  function edgeCounts(getLine) {
+    var counts = {};
+    pageLines.forEach(function (lines) { var v = getLine(lines); if (v) counts[v] = (counts[v] || 0) + 1; });
+    return counts;
+  }
+  var topCounts = edgeCounts(firstTextLine), botCounts = edgeCounts(lastTextLine);
+  function isRunning(line, counts) { return n >= 3 && !!line && (counts[line] || 0) >= need; }
+  function isPageNumber(line) { return /^[\s\-–—·•]*\d{1,4}[\s\-–—·•]*$/.test(line) || /^page\s+\d{1,4}$/i.test(line); }
+
+  return pageLines.map(function (lines) {
+    var ls = lines.slice();
+    while (ls.length && !ls[0].trim()) ls.shift();
+    if (ls.length && (isPageNumber(ls[0].trim()) || isRunning(ls[0].trim(), topCounts))) ls.shift();
+    while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
+    if (ls.length && (isPageNumber(ls[ls.length - 1].trim()) || isRunning(ls[ls.length - 1].trim(), botCounts))) ls.pop();
+    /* Join wrapped lines into paragraphs, rejoining words the scan
+       broke across a line ending in a hyphen. */
+    var paras = [], cur = "";
+    function flush() { if (cur) { paras.push(cur); cur = ""; } }
+    ls.forEach(function (ln) {
+      var s = ln.replace(/\s+/g, " ").trim();
+      if (!s) { flush(); return; }
+      if (cur && /[A-Za-z]-$/.test(cur) && /^[a-z]/.test(s)) cur = cur.slice(0, -1) + s;
+      else if (cur) cur = cur + " " + s;
+      else cur = s;
+    });
+    flush();
+    return paras.map(function (p) { return p.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  });
+}
+function buildScannedBook(rec) {
+  var cleaned = cleanScannedPages(rec.pages || []);
+  var sections = cleaned.map(function (paras, i) { return { heading: "Page " + (i + 1), paras: paras }; });
+  if (!sections.length) sections = [{ heading: "Page 1", paras: [] }];
+  return { id: rec.id, title: rec.title, author: rec.author || "", kind: "scanned", sections: sections };
+}
+
+/* ---- Shelf cards for scanned books (rebuilt fresh from the record) ---- */
+function makeScanCard(rec) {
+  var book = buildScannedBook(rec);
+  var st = bookStats(book);
+  var card = document.createElement("div");
+  card.className = "bookcard";
+  card.setAttribute("data-scan-card", rec.id);
+  card.innerHTML =
+    '<span class="b-badge">Scanned by you · saved on this device</span>' +
+    '<div class="b-title">' + esc(rec.title) + '</div>' +
+    '<div class="b-author">' + esc(rec.author || "") + '</div>' +
+    '<div class="b-note">' + rec.pages.length + (rec.pages.length === 1 ? " page" : " pages") + ' scanned, page by page. About ' + st.mins + ' minutes of listening at normal speed.</div>' +
+    '<div class="b-resume" data-resume-for="' + esc(rec.id) + '" hidden></div>';
+  var btn = document.createElement("a");
+  btn.className = "btn small"; btn.href = "#reader"; btn.textContent = "▶ Listen";
+  btn.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    openBook(buildScannedBook(loadScanRecord(rec.id) || rec));
+  });
+  card.appendChild(btn);
+  return card;
+}
+function addScanCard(rec) {
+  var old = document.querySelector('[data-scan-card="' + rec.id + '"]');
+  if (old) { old.replaceWith(makeScanCard(rec)); return; }
+  shelfEl.appendChild(makeScanCard(rec));
+}
+function restoreScanShelf() { listScanRecords().forEach(addScanCard); }
+
+/* If the scanned book is open in the reader and not playing, rebuild it
+   in place so new pages show up without losing the reader's place. */
+function syncScannedBook() {
+  if (!scanSession) return;
+  var rec = { id: scanSession.id, title: scanSession.title, author: scanSession.author, pages: scanSession.pages };
+  addScanCard(rec);
+  refreshResumeLabels();
+  if (S.book && S.book.id === scanSession.id && !S.playing && S.sents.length) {
+    var idx = S.idx;
+    S.book = buildScannedBook(rec);
+    buildModel(S.book);
+    renderBook();
+    S.idx = Math.min(idx, Math.max(0, S.sents.length - 1));
+    markHL(false);
+    updateProgress();
+  }
+}
+
+/* ---- The scanning panel ---- */
+function scanTotals() {
+  if (!scanSession) return { pages: 0, words: 0 };
+  var w = 0;
+  scanSession.pages.forEach(function (p) { w += scanWordCount(p); });
+  return { pages: scanSession.pages.length, words: w };
+}
+function renderScanPanel() {
+  var has = !!scanSession;
+  $("pageScanStart").hidden = has;
+  $("pageScanPanel").hidden = !has;
+  renderScanBookList();
+  if (!has) return;
+  var t = scanTotals();
+  $("pageScanBookTitle").textContent = scanSession.title + (scanSession.author ? " — " + scanSession.author : "");
+  $("pageScanCounts").textContent = t.pages + (t.pages === 1 ? " page" : " pages") + " scanned · about " + t.words.toLocaleString() + " words so far";
+  var thumb = $("pageScanThumb"), thumbNote = $("pageScanThumbNote");
+  if (scanLastPhoto) { thumb.src = scanLastPhoto; thumb.hidden = false; thumbNote.hidden = false; }
+  else { thumb.hidden = true; thumbNote.hidden = true; thumb.removeAttribute("src"); }
+  var list = $("pageScanList");
+  list.innerHTML = "";
+  scanSession.pages.forEach(function (p, i) {
+    var row = document.createElement("div");
+    row.className = "scanpage-row";
+    var lab = document.createElement("span");
+    lab.className = "scanpage-lab";
+    lab.textContent = "Page " + (i + 1) + " · " + scanWordCount(p) + " words";
+    row.appendChild(lab);
+    var rb = document.createElement("button");
+    rb.type = "button"; rb.className = "mini-btn"; rb.textContent = "Re-scan";
+    rb.addEventListener("click", function () {
+      scanReplaceIndex = i;
+      setPageScanStatus("Take a new photo of page " + (i + 1) + " — the new scan will replace the old one.");
+      $("pageInput").click();
+    });
+    var db = document.createElement("button");
+    db.type = "button"; db.className = "mini-btn danger"; db.textContent = "Delete";
+    db.addEventListener("click", function () {
+      scanSession.pages.splice(i, 1);
+      scanPending = null; renderScanPending();
+      saveScanRecord(); syncScannedBook(); renderScanPanel();
+      setPageScanStatus("Page removed — the book now has " + scanSession.pages.length + (scanSession.pages.length === 1 ? " page." : " pages."));
+    });
+    row.appendChild(rb); row.appendChild(db);
+    list.appendChild(row);
+  });
+}
+function renderScanBookList() {
+  var wrap = $("pageScanBooks");
+  var recs = listScanRecords();
+  wrap.innerHTML = "";
+  if (!recs.length) return;
+  var head = document.createElement("p");
+  head.className = "scan-books-head";
+  head.textContent = "Your scanned books on this device:";
+  wrap.appendChild(head);
+  recs.forEach(function (rec) {
+    var row = document.createElement("div");
+    row.className = "scanpage-row";
+    var lab = document.createElement("span");
+    lab.className = "scanpage-lab";
+    lab.textContent = rec.title + " — " + rec.pages.length + (rec.pages.length === 1 ? " page" : " pages");
+    row.appendChild(lab);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "mini-btn";
+    var current = !!(scanSession && scanSession.id === rec.id);
+    b.textContent = current ? "Scanning now" : "Keep scanning";
+    b.disabled = current;
+    b.addEventListener("click", function () {
+      scanSession = { id: rec.id, title: rec.title, author: rec.author, pages: (rec.pages || []).slice() };
+      scanPending = null; scanLastPhoto = null;
+      renderScanPending(); renderScanPanel();
+      setPageScanStatus("Back to " + rec.title + " — photograph the next page to keep going.");
+    });
+    row.appendChild(b);
+    wrap.appendChild(row);
+  });
+}
+function renderScanPending() {
+  var box = $("pageScanPending");
+  if (!scanPending || !scanSession) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  var words = scanWordCount(scanPending.text);
+  var preview = scanPending.text.replace(/\s+/g, " ").trim().slice(0, 220);
+  box.innerHTML =
+    "<p><b>" + (scanPending.mode === "replace" ? "New scan of page " + (scanPending.index + 1) : "Page " + (scanSession.pages.length + 1)) +
+    "</b> — about " + words + " words read" + (words < 15 ? ". That's very few — the photo may be blurry or cut off. Keeping it is fine; re-scanning usually reads better." : ".") + "</p>" +
+    '<p class="scan-preview">&ldquo;' + esc(preview) + (preview.length >= 220 ? "&hellip;" : "") + '&rdquo;</p>' +
+    '<div class="scan-actions"><button type="button" class="btn small" id="pageKeepBtn">✓ Keep this page</button>' +
+    '<button type="button" class="btn small ghost" id="pageDropBtn">Discard — retake</button></div>';
+  $("pageKeepBtn").addEventListener("click", function () {
+    if (scanPending.mode === "replace") scanSession.pages[scanPending.index] = scanPending.text;
+    else scanSession.pages.push(scanPending.text);
+    scanPending = null; renderScanPending();
+    saveScanRecord(); syncScannedBook(); renderScanPanel();
+    setPageScanStatus("Saved. Scan the next page whenever you're ready — a chapter at a time is a comfortable pace.");
+  });
+  $("pageDropBtn").addEventListener("click", function () {
+    scanPending = null; renderScanPending();
+    setPageScanStatus("Discarded. Retake the photo whenever you're ready — flat, straight-on, and well lit reads best.");
+  });
+}
+function fileToDataURL(file) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader();
+    r.onload = function () { res(r.result); };
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+$("pageScanStartBtn").addEventListener("click", function () {
+  var title = $("pageScanTitle").value.trim();
+  var author = $("pageScanAuthor").value.trim();
+  if (!title) { setPageScanStatus("Give the book a title first — or scan its cover above and let Aloud read it off for you."); return; }
+  var id = "scan-" + hashId(title + "|" + author + "|" + Date.now()).replace(/^own-/, "");
+  scanSession = { id: id, title: title, author: author, pages: [] };
+  scanPending = null; scanLastPhoto = null; scanReplaceIndex = -1;
+  renderScanPending();
+  saveScanRecord(); renderScanPanel();
+  setPageScanStatus("Started. Photograph page 1 to begin — then keep going, a chapter at a time.");
+});
+$("pageInput").addEventListener("change", async function () {
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (!f || !scanSession) return;
+  /* Keep only this one photo, only in memory, only until the next scan. */
+  try { scanLastPhoto = await fileToDataURL(f); } catch (e) { scanLastPhoto = null; }
+  renderScanPanel();
+  var mode = scanReplaceIndex >= 0 ? "replace" : "append";
+  var index = scanReplaceIndex; scanReplaceIndex = -1;
+  setPageScanStatus("Reading the page…");
+  try {
+    var text = await ocrImage(f, function (p) { setPageScanStatus("Reading the page… " + p + "%"); });
+    if (!text.trim()) { setPageScanStatus("We couldn't read any words off that photo — try flatter, straighter, and brighter, then scan it again."); return; }
+    scanPending = { mode: mode, index: index, text: text };
+    renderScanPending();
+    setPageScanStatus(mode === "replace" ? "Here's the new scan — keep it, or discard it and retake." : "Here's what the page says — keep it, or discard it and retake.");
+  } catch (e) {
+    setPageScanStatus("Page reading didn't work on this device just now — the reading engine loads on first use, so check your connection and try again.");
+  }
+});
+$("pageScanOpenBtn").addEventListener("click", function () {
+  if (!scanSession || !scanSession.pages.length) { setPageScanStatus("Scan at least one page first — then it opens in the reader."); return; }
+  openBook(buildScannedBook({ id: scanSession.id, title: scanSession.title, author: scanSession.author, pages: scanSession.pages }));
+});
+$("pageScanDoneBtn").addEventListener("click", function () {
+  scanSession = null; scanPending = null; scanLastPhoto = null; scanReplaceIndex = -1;
+  renderScanPending(); renderScanPanel();
+  setPageScanStatus("Saved on this device — it's on the shelf above, and you can keep scanning it any time.");
+});
+restoreScanShelf();
+renderScanPanel();
+</script>
+<script>
+/* ================= Kids Shelf (public-domain children's classics, Project Gutenberg) =================
+   pg = a verified Project Gutenberg eBook number; the full plain text is fetched
+   from Gutenberg when the reader taps "Read to me" and saved on this device.
+   pg = null books resolve their Gutenberg text through the same Gutendex lookup
+   the cover scan uses — no address is guessed. Bands are approximations. */
+var KIDS_CATALOG = [
+  { id: "kids-peter-rabbit", pg: 14838, cover: 14838, emoji: "🐰", title: "The Tale of Peter Rabbit", author: "Beatrix Potter", band: "About ages 4–7 · read-to-me", len: "One short story", note: "Peter squeezes under Mr. McGregor's gate — and barely squeezes home again." },
+  { id: "kids-velveteen", pg: 11757, cover: 11757, emoji: "🧸", title: "The Velveteen Rabbit", author: "Margery Williams Bianco", band: "About ages 4–7 · read-to-me", len: "One bedtime-length story", note: "A stuffed rabbit learns what it means to become Real through a child's love." },
+  { id: "kids-aesop", pg: 19994, cover: 19994, emoji: "🦊", title: "The Aesop for Children", author: "Aesop", band: "About ages 5–9", len: "Many tiny fables", note: "The tortoise, the hare, the fox and the grapes — each fable takes just a few minutes, so you can stop after any one." },
+  { id: "kids-pooh", pg: 67098, cover: 67098, emoji: "🍯", title: "Winnie-the-Pooh", author: "A. A. Milne", band: "About ages 5–9 · read-to-me or read-alone", len: "A full chapter book", note: "Pooh, Piglet, Eeyore and Christopher Robin in the Hundred Acre Wood — the complete 1926 book, public domain in the USA." },
+  { id: "kids-alice-kids", pg: null, cover: 11, emoji: "🐇", title: "Alice's Adventures in Wonderland", author: "Lewis Carroll", band: "About ages 6–9", len: "A full chapter book", note: "Down the rabbit-hole for the whole adventure — chapter I is also on the starter shelf above." },
+  { id: "kids-just-so", pg: 2781, cover: 2781, emoji: "🐆", title: "Just So Stories", author: "Rudyard Kipling", band: "About ages 6–9", len: "Twelve tall tales", note: "How the Whale got his throat and how the Leopard got his spots — stories that insist on being told just so." },
+  { id: "kids-pinocchio", pg: null, cover: 500, emoji: "🪵", title: "The Adventures of Pinocchio", author: "Carlo Collodi", band: "About ages 7–11", len: "A full chapter book", note: "The wooden puppet who wanted to be a real boy, and all the trouble on the way." },
+  { id: "kids-oz", pg: 43936, cover: 43936, emoji: "🌪️", title: "The Wonderful Wizard of Oz", author: "L. Frank Baum", band: "About ages 8–12 · up to 6th grade", len: "A full chapter book", note: "Dorothy, the Scarecrow, the Tin Woodman and the Cowardly Lion follow the yellow brick road." },
+  { id: "kids-jungle-book", pg: 236, cover: 236, emoji: "🐺", title: "The Jungle Book", author: "Rudyard Kipling", band: "About ages 8–12 · up to 6th grade", len: "A full story collection", note: "Mowgli, Baloo, Bagheera and Shere Khan — the jungle stories begin here." },
+  { id: "kids-black-beauty", pg: null, cover: 271, emoji: "🐴", title: "Black Beauty", author: "Anna Sewell", band: "About ages 8–12 · up to 6th grade", len: "A full chapter book", note: "A horse tells his own life story, from kind homes to cruel ones — and what kindness means." },
+  { id: "kids-heidi", pg: null, cover: 1448, emoji: "🏔️", title: "Heidi", author: "Johanna Spyri", band: "About ages 8–12 · up to 6th grade", len: "A full chapter book", note: "A girl, her gruff grandfather, and the high Swiss Alps." },
+  { id: "kids-anne", pg: null, cover: 45, emoji: "👒", title: "Anne of Green Gables", author: "L. M. Montgomery", band: "About ages 8–12 · up to 6th grade", len: "A full chapter book", note: "Anne Shirley arrives at Green Gables entirely by mistake — and changes everything." }
+];
+var kidsStatusEl = document.createElement("div");
+kidsStatusEl.className = "scan-status"; kidsStatusEl.id = "kidsStatus"; kidsStatusEl.setAttribute("role", "status");
+kidsStatusEl.style.textAlign = "center";
+document.querySelector(".kids-wrap").appendChild(kidsStatusEl);
+function setKidsStatus(t) { kidsStatusEl.textContent = t; }
+
+/* ---- Book covers (Project Gutenberg cover images) ----
+   Primary host is the pglaf mirror (the same mirror the text fetcher uses as
+   its fallback); if an image fails there, coverErr swaps once to
+   gutenberg.org, and if that fails too it swaps in a styled storybook
+   placeholder — a cover never renders as a broken image. */
+function coverUrl(id, host) { return "https://" + host + "/cache/epub/" + id + "/pg" + id + ".cover.medium.jpg"; }
+function coverImgHtml(def, cls) {
+  if (!def.cover) return '<div class="cover-ph ' + cls + '"><span class="cover-ph-e">' + def.emoji + '</span><span class="cover-ph-t">' + esc(def.title) + '</span></div>';
+  return '<img class="' + cls + '" src="' + coverUrl(def.cover, "gutenberg.pglaf.org") + '"' +
+    ' data-alt="' + coverUrl(def.cover, "www.gutenberg.org") + '"' +
+    ' data-emoji="' + def.emoji + '" data-title="' + esc(def.title) + '"' +
+    ' alt="Cover of ' + esc(def.title) + ' by ' + esc(def.author) + '" loading="lazy" onerror="coverErr(this)">';
+}
+function coverErr(img) {
+  var alt = img.getAttribute("data-alt");
+  if (alt) { img.removeAttribute("data-alt"); img.src = alt; return; }
+  var ph = document.createElement("div");
+  ph.className = "cover-ph " + img.className;
+  ph.innerHTML = '<span class="cover-ph-e">' + (img.getAttribute("data-emoji") || "📖") + '</span><span class="cover-ph-t">' + esc(img.getAttribute("data-title") || "A story") + '</span>';
+  img.replaceWith(ph);
+}
+
+function makeKidsCard(def) {
+  var card = document.createElement("div");
+  card.className = "bookcard kidcard";
+  var bc = /4\u20137/.test(def.band) ? "b1" : (/8\u201312|7\u201311/.test(def.band) ? "b3" : "b2");
+  card.innerHTML =
+    '<div class="b-cover">' + coverImgHtml(def, "cover-img") + '</div>' +
+    '<span class="b-badge ' + bc + '">' + esc(def.band) + '</span>' +
+    '<div class="b-title">' + def.emoji + ' ' + esc(def.title) + '</div>' +
+    '<div class="b-author">' + esc(def.author) + '</div>' +
+    '<div class="b-note">' + esc(def.note) + ' ' + esc(def.len) + ' · the full book, free from Project Gutenberg.</div>' +
+    '<div class="b-resume" data-resume-for="' + esc(def.id) + '" hidden></div>';
+  var btn = document.createElement("a");
+  btn.className = "btn"; btn.href = "#reader"; btn.textContent = "🧒 Read to me";
+  btn.addEventListener("click", function (ev) { ev.preventDefault(); loadKidsBook(def, btn); });
+  card.appendChild(btn);
+  return card;
+}
+var kidsShelfEl = $("kidsShelf");
+KIDS_CATALOG.forEach(function (def) { kidsShelfEl.appendChild(makeKidsCard(def)); });
+refreshResumeLabels();
+
+async function fetchKidsText(def) {
+  var urls = [];
+  if (def.pg) {
+    urls.push("https://www.gutenberg.org/cache/epub/" + def.pg + "/pg" + def.pg + ".txt");
+    urls.push("https://gutenberg.pglaf.org/cache/epub/" + def.pg + "/pg" + def.pg + ".txt");
+    urls.push("https://www.gutenberg.org/files/" + def.pg + "/" + def.pg + "-0.txt");
+    urls.push("https://www.gutenberg.org/files/" + def.pg + "/" + def.pg + ".txt");
+  } else {
+    var r = await fetch("https://gutendex.com/books?search=" + encodeURIComponent((def.title + " " + def.author).trim()));
+    var j = await r.json();
+    var found = null;
+    (j.results || []).some(function (bk) {
+      var fmts = bk.formats || {};
+      var url = fmts["text/plain; charset=utf-8"] || fmts["text/plain; charset=us-ascii"] || fmts["text/plain"];
+      if (url && !/\.zip$/i.test(url)) { found = url; return true; }
+      return false;
+    });
+    if (!found) throw new Error("notfound");
+    urls.push(found);
+    var m = String(found).match(/cache\/epub\/(\d+)\/pg\d+\.txt/);
+    if (m) urls.push("https://www.gutenberg.org/files/" + m[1] + "/" + m[1] + "-0.txt");
+  }
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var resp = await fetch(urls[i]);
+      if (resp.ok) { var t = await resp.text(); if (t && t.length > 1200) return t; }
+    } catch (e) { /* try the next source */ }
+  }
+  throw new Error("fetch");
+}
+async function loadKidsBook(def, btn) {
+  var old = btn ? btn.textContent : "";
+  if (btn) { btn.textContent = "Loading the whole book…"; btn.style.pointerEvents = "none"; }
+  setKidsStatus("Fetching " + def.title + " from Project Gutenberg — the full book, free and legal…");
+  try {
+    var text = await fetchKidsText(def);
+    var book = textToBook(def.title, def.author, text, def.id);
+    setKidsStatus(def.title + " is open in the reader — choose a voice, set your speed, and press play.");
+    openOwnBook(book, text);
+    refreshResumeLabels();
+  } catch (e) {
+    setKidsStatus("That book wouldn't download just now — check your connection and tap Read to me again. The Kids Shelf above works right away.");
+  }
+  if (btn) { btn.textContent = old || "🧒 Read to me"; btn.style.pointerEvents = ""; }
+}
+
+/* ================= Big Kids Library (lazy-loaded catalog) =================
+   kids-catalog.json is a compact index built from Gutendex's children's and
+   juvenile shelves: each row is [gutenbergId, title, author, band]. Bands are
+   "about": 1 ~ ages 4-7, 2 ~ ages 6-9, 3 ~ ages 8-12 (see listing.md for the
+   heuristic). Only the index loads here; tapping Read to me fetches the
+   book's full text from Project Gutenberg, exactly like the Kids Shelf. */
+var LIB_BAND_LABEL = { 1: "About ages 4\u20137 \u00b7 read-to-me", 2: "About ages 6\u20139", 3: "About ages 8\u201312 \u00b7 up to 6th grade" };
+var LIB_BAND_EMOJI = { 1: "\ud83d\udc23", 2: "\ud83e\udd8a", 3: "\ud83e\udd89" };
+var libData = null, libLoading = false, libBand = 0, libQuery = "", libShown = 0;
+var LIB_PAGE = 24;
+function libFiltered() {
+  if (!libData) return [];
+  var q = libQuery.trim().toLowerCase();
+  return libData.filter(function (row) {
+    if (libBand && row[3] !== libBand) return false;
+    if (q && (row[1] + " " + row[2]).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+}
+function makeLibCard(row) {
+  var def = { id: "kids-lib-" + row[0], pg: row[0], title: row[1], author: row[2], band: LIB_BAND_LABEL[row[3]] };
+  var card = document.createElement("div");
+  card.className = "bookcard kidcard";
+  card.innerHTML =
+    '<span class="b-badge b' + row[3] + '">' + esc(def.band) + '</span>' +
+    '<div class="b-title">' + LIB_BAND_EMOJI[row[3]] + ' ' + esc(def.title) + '</div>' +
+    '<div class="b-author">' + esc(def.author) + '</div>' +
+    '<div class="b-note">A free public-domain classic \u2014 the full book, from Project Gutenberg.</div>' +
+    '<div class="b-resume" data-resume-for="' + esc(def.id) + '" hidden></div>';
+  var btn = document.createElement("a");
+  btn.className = "btn"; btn.href = "#reader"; btn.textContent = "\ud83e\uddd2 Read to me";
+  btn.addEventListener("click", function (ev) { ev.preventDefault(); loadKidsBook(def, btn); });
+  card.appendChild(btn);
+  return card;
+}
+function renderLib() {
+  var shelf = $("libShelf");
+  if (!shelf || !libData) return;
+  var rows = libFiltered();
+  shelf.innerHTML = "";
+  var n = Math.min(libShown, rows.length);
+  for (var i = 0; i < n; i++) shelf.appendChild(makeLibCard(rows[i]));
+  $("libEmpty").hidden = rows.length > 0;
+  $("libMore").hidden = rows.length <= libShown;
+  refreshResumeLabels();
+}
+function loadLibCatalog() {
+  if (libData || libLoading) return;
+  libLoading = true;
+  fetch("kids-catalog.json").then(function (r) { return r.json(); }).then(function (data) {
+    libData = data; libLoading = false; libShown = LIB_PAGE;
+    $("libCount").textContent = data.length.toLocaleString("en-US") + " free stories in the Big Kids Library \u2014 every one a public-domain classic from Project Gutenberg.";
+    renderLib();
+  }).catch(function () {
+    libLoading = false;
+    $("libCount").textContent = "The Big Library couldn\u2019t load just now \u2014 the Kids Shelf above works right away.";
+  });
+}
+(function initLib() {
+  var libEl = $("library");
+  if (!libEl) return;
+  document.querySelectorAll(".lchip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll(".lchip").forEach(function (c) { c.classList.remove("on"); });
+      chip.classList.add("on");
+      libBand = parseInt(chip.getAttribute("data-band"), 10) || 0;
+      libShown = LIB_PAGE; loadLibCatalog(); renderLib();
+    });
+  });
+  var search = $("libSearch");
+  if (search) search.addEventListener("input", function () { libQuery = search.value; libShown = LIB_PAGE; loadLibCatalog(); renderLib(); });
+  var more = $("libMore");
+  if (more) more.addEventListener("click", function () { libShown += LIB_PAGE; renderLib(); });
+  document.querySelectorAll("[data-band-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var b = parseInt(a.getAttribute("data-band-link"), 10) || 0;
+      libBand = b; libShown = LIB_PAGE;
+      document.querySelectorAll(".lchip").forEach(function (c) {
+        c.classList.toggle("on", (parseInt(c.getAttribute("data-band"), 10) || 0) === b);
+      });
+      loadLibCatalog(); renderLib();
+    });
+  });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { loadLibCatalog(); io.disconnect(); }
+    }, { rootMargin: "600px" });
+    io.observe(libEl);
+  } else { loadLibCatalog(); }
+})();
+
+/* ================= Book picker (drop-down) + hero cover strip =================
+   POPULAR_BOOKS rows are [gutenbergId, title, author, band] taken verbatim
+   from kids-catalog.json (the Big Kids Library index), so every entry is
+   guaranteed loadable through the same fetch path as a library card.
+   Picking a book — from the drop-down or a hero cover — calls the same
+   loadKidsBook() the Read to me buttons use. */
+var POPULAR_BOOKS = [
+  [12, "Through the Looking-Glass", "Lewis Carroll", 3],
+  [16, "Peter Pan", "J. M. Barrie", 2],
+  [113, "The Secret Garden", "Frances Hodgson Burnett", 3],
+  [120, "Treasure Island", "Robert Louis Stevenson", 2],
+  [74, "The Adventures of Tom Sawyer, Complete", "Mark Twain", 2],
+  [76, "Adventures of Huckleberry Finn", "Mark Twain", 2],
+  [514, "Little Women", "Louisa May Alcott", 2],
+  [19337, "A Christmas Carol", "Charles Dickens", 2],
+  [289, "The Wind in the Willows", "Kenneth Grahame", 2],
+  [1837, "The Prince and the Pauper", "Mark Twain", 2],
+  [2591, "Grimms' Fairy Tales", "Jacob Grimm", 2],
+  [1597, "Andersen's Fairy Tales", "H. C. Andersen", 2],
+  [128, "The Arabian Nights Entertainments", "Andrew Lang", 2],
+  [146, "A Little Princess Being the whole story of Sara Crewe now told for the first time", "Frances Hodgson Burnett", 3],
+  [1874, "The Railway Children", "E. Nesbit", 3],
+  [778, "Five Children and It", "E. Nesbit", 2],
+  [836, "The Phoenix and the Carpet", "E. Nesbit", 3],
+  [501, "The Story of Doctor Dolittle", "Hugh Lofting", 3],
+  [1450, "Pollyanna", "Eleanor H. Porter", 3],
+  [498, "Rebecca of Sunnybrook Farm", "Kate Douglas Smith Wiggin", 3],
+  [8994, "What Katy Did", "Susan Coolidge", 3],
+  [708, "The Princess and the Goblin", "George MacDonald", 3],
+  [136, "A Child's Garden of Verses", "Robert Louis Stevenson", 2],
+  [54, "The Marvelous Land of Oz", "L. Frank Baum", 3],
+  [1937, "The Second Jungle Book", "Rudyard Kipling", 3],
+  [47, "Anne of Avonlea", "L. M. Montgomery", 2],
+  [51, "Anne of the Island", "L. M. Montgomery", 2],
+  [2788, "Little Men: Life at Plumfield With Jo's Boys", "Louisa May Alcott", 2],
+  [2726, "Eight Cousins", "Louisa May Alcott", 3],
+  [421, "Kidnapped", "Robert Louis Stevenson", 2],
+  [764, "Hans Brinker; Or, The Silver Skates", "Mary Mapes Dodge", 3],
+  [902, "The Happy Prince, and Other Tales", "Oscar Wilde", 2],
+  [503, "The Blue Fairy Book", "Andrew Lang", 2],
+  [540, "The Red Fairy Book", "Andrew Lang", 2],
+  [7439, "English Fairy Tales", "Joseph Jacobs", 2],
+  [573, "Tales from Shakespeare", "Charles Lamb", 2],
+  [14407, "The Tale of Benjamin Bunny", "Beatrix Potter", 1],
+  [14814, "The Tale of Jemima Puddle-Duck", "Beatrix Potter", 1],
+  [14872, "The Tale of Squirrel Nutkin", "Beatrix Potter", 1],
+  [12103, "The Tale of Mrs. Tiggy-Winkle", "Beatrix Potter", 1],
+  [70516, "Now we are six", "A. A. Milne", 2],
+  [73011, "The house at Pooh Corner", "A. A. Milne", 3],
+  [22282, "Uncle Remus and Brer Rabbit", "Joel Chandler Harris", 1],
+  [10607, "The Real Mother Goose", "Blanche Fisher [Illustrator] Wright", 1],
+  [770, "The Story of the Treasure Seekers Being the Adventures of the Bastable Children in Search of a Fortune", "E. Nesbit", 3],
+  [1154, "The Voyages of Doctor Dolittle", "Hugh Lofting", 3],
+];
+function libDefFromRow(row) {
+  return { id: "kids-lib-" + row[0], pg: row[0], title: row[1], author: row[2], band: LIB_BAND_LABEL[row[3]] };
+}
+(function initBookPicker() {
+  var pick = $("bookPick");
+  if (!pick) return;
+  var g1 = document.createElement("optgroup");
+  g1.label = "\u2b50 Favorites from the Kids Shelf";
+  KIDS_CATALOG.forEach(function (def, i) {
+    var o = document.createElement("option");
+    o.value = "shelf:" + i;
+    o.textContent = def.emoji + " " + def.title + " \u2014 " + def.author;
+    g1.appendChild(o);
+  });
+  pick.appendChild(g1);
+  var g2 = document.createElement("optgroup");
+  g2.label = "\ud83d\udcda More famous classics";
+  POPULAR_BOOKS.forEach(function (row, i) {
+    var o = document.createElement("option");
+    o.value = "pop:" + i;
+    o.textContent = row[1] + " \u2014 " + row[2];
+    g2.appendChild(o);
+  });
+  pick.appendChild(g2);
+  pick.addEventListener("change", function () {
+    var v = pick.value;
+    pick.selectedIndex = 0;
+    if (!v) return;
+    var parts = v.split(":");
+    var def = parts[0] === "shelf" ? KIDS_CATALOG[parseInt(parts[1], 10)] : libDefFromRow(POPULAR_BOOKS[parseInt(parts[1], 10)]);
+    if (def) loadKidsBook(def, null);
+  });
+})();
+(function initCoverStrip() {
+  var strip = $("coverStrip");
+  if (!strip) return;
+  function shelfDef(id) { for (var i = 0; i < KIDS_CATALOG.length; i++) if (KIDS_CATALOG[i].id === id) return KIDS_CATALOG[i]; return null; }
+  function popDef(gid, emoji) {
+    for (var i = 0; i < POPULAR_BOOKS.length; i++) if (POPULAR_BOOKS[i][0] === gid) {
+      var d2 = libDefFromRow(POPULAR_BOOKS[i]); d2.cover = gid; d2.emoji = emoji; return d2;
+    }
+    return null;
+  }
+  var heroes = [
+    shelfDef("kids-peter-rabbit"), shelfDef("kids-pooh"), shelfDef("kids-alice-kids"),
+    shelfDef("kids-oz"), popDef(16, "\ud83e\uddda"), shelfDef("kids-anne"),
+    popDef(113, "\ud83c\udf37"), popDef(289, "\ud83d\udc38"), shelfDef("kids-velveteen"), shelfDef("kids-jungle-book")
+  ];
+  heroes.forEach(function (def) {
+    if (!def) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cover-card";
+    b.setAttribute("aria-label", "Listen to " + def.title + " by " + def.author);
+    b.innerHTML = coverImgHtml(def, "cover-img") + '<span class="cover-t">' + esc(def.title) + '</span>';
+    b.addEventListener("click", function () { loadKidsBook(def, null); });
+    strip.appendChild(b);
+  });
+})();
+</script>
+<script data-polish="2026">
+/* ==== polish-2026: tasteful WebAudio UI sounds (flavor pageturn) — never autoplays; first tap creates the context ==== */
+(function(){
+  var FLAVOR="pageturn";
+  var muted=false; try{muted=localStorage.getItem("appsfx.muted")==="1";}catch(e){}
+  var ctx=null,master=null;
+  function ac(){ if(!ctx){ try{ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ctx=new AC(); master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination); }catch(e){ return null; } } if(ctx.state==="suspended"){ ctx.resume(); } return ctx; }
+  function tone(f,delay,dur,type,vol,slide){ if(!ac())return; var t=ctx.currentTime+delay; var o=ctx.createOscillator(),g=ctx.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(slide){ o.frequency.exponentialRampToValueAtTime(slide,t+dur); } g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+dur); o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05); }
+  function swish(dur,vol){ if(!ac())return; var t=ctx.currentTime; var len=Math.floor(ctx.sampleRate*dur); var buf=ctx.createBuffer(1,len,ctx.sampleRate); var d=buf.getChannelData(0); for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*(1-i/len); } var src=ctx.createBufferSource(); src.buffer=buf; var f=ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(2600,t+dur); f.Q.value=.8; var g=ctx.createGain(); g.gain.value=vol; src.connect(f); f.connect(g); g.connect(master); src.start(t); }
+  function vary(f){ return f*(0.97+Math.random()*0.06); }
+  function tick(){ if(muted)return; if(FLAVOR==="pageturn"){ swish(.14,.10); return; } tone(vary(660),0,.07,"sine",.05); }
+  function flavorSound(){ if(muted||!ac())return;
+    if(FLAVOR==="jingle"){ tone(523.25,0,.16,"triangle",.10); tone(659.25,.09,.16,"triangle",.10); tone(783.99,.18,.22,"triangle",.11); tone(1046.5,.27,.30,"sine",.09); }
+    else if(FLAVOR==="sparkle"){ tone(1318.5,0,.14,"sine",.07); tone(1567.98,.06,.14,"sine",.07); tone(2093,.12,.20,"sine",.07); tone(2637,.18,.26,"sine",.05); }
+    else if(FLAVOR==="shimmer"){ tone(392,0,.7,"sine",.05,784); tone(587.33,.12,.55,"sine",.045); tone(880,.24,.5,"sine",.04); }
+    else if(FLAVOR==="lullaby"){ tone(659.25,0,.4,"triangle",.07); tone(783.99,.22,.4,"triangle",.06); tone(987.77,.44,.55,"triangle",.06); }
+    else if(FLAVOR==="pageturn"){ swish(.22,.13); tone(440,.05,.25,"sine",.035); tone(660,.16,.3,"sine",.03); }
+    else { tone(659.25,0,.18,"sine",.07); tone(880,.1,.28,"sine",.06); }
+  }
+  window.AppSfx={ tick:tick, success:flavorSound, flavor:flavorSound };
+  document.addEventListener("pointerdown",function(e){ var t=e.target; if(!t||!t.closest)return; if(t.closest("#appsfx-toggle"))return; var demo=t.closest("#demo,.demo,[class*=demo],[id*=demo]"); var hit=t.closest("button,a,input,select,textarea,[role=button]"); if(!hit)return; if(demo){ flavorSound(); } else { tick(); } },{capture:true,passive:true});
+  document.addEventListener("submit",function(){ flavorSound(); },true);
+  var btn=document.createElement("button"); btn.id="appsfx-toggle"; btn.type="button"; btn.setAttribute("aria-label","Toggle page sounds"); btn.title="Page sounds on/off"; btn.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";
+  btn.addEventListener("click",function(){ muted=!muted; try{localStorage.setItem("appsfx.muted",muted?"1":"0");}catch(e){} btn.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A"; if(!muted){ tick(); } });
+  function mount(){ if(!document.getElementById("appsfx-toggle")) document.body.appendChild(btn); }
+  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",mount); } else { mount(); }
+})();
+</script>
+
+<script id="al-bedtime-streak">
+/* Aloud bedtime streak — ADDITIVE ONLY. This script never touches the reader or its
+   speech path; it only observes the #progress line the reader already writes
+   ("Finished \u2014 <title>\u2026") and the sleepy-time timer controls already on the page.
+   State: localStorage 'aloud.bedtimeStreak.v1' = { nights: ['YYYY-MM-DD', ...] }.
+   Streak-with-grace: totals never decrease; a run is consecutive nights ending today
+   or yesterday; a gap simply pauses the run \u2014 it is never framed as broken. */
+(function(){
+  var KEY = 'aloud.bedtimeStreak.v1';
+  function dayStr(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function load(){ try{ var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if(v && v.nights && v.nights.length !== undefined) return v; }catch(e){} return { nights: [] }; }
+  function store(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  function run(nights){
+    if(!nights.length) return 0;
+    var set = {}; nights.forEach(function(n){ set[n] = 1; });
+    var d = new Date(); if(!set[dayStr(d)]) d.setDate(d.getDate() - 1);
+    var n = 0; while(set[dayStr(d)]){ n++; d.setDate(d.getDate() - 1); } return n;
+  }
+  function render(msg){
+    var body = document.getElementById('alStreakBody'), note = document.getElementById('alStreakNote');
+    if(!body) return;
+    var v = load(), total = v.nights.length, r = run(v.nights);
+    body.innerHTML = total === 0
+      ? '<b>0 nights together so far.</b> The first finished book starts the count — tonight could be night one.'
+      : '<b>' + total + ' night' + (total===1?'':'s') + ' together</b> · current run: <b>' + r + ' night' + (r===1?'':'s') + '</b>.' + (r < total ? ' Runs pause on busy nights and pick right back up — that’s the grace built in.' : '');
+    if(note && msg) note.textContent = msg;
+  }
+  function countTonight(auto){
+    var v = load(), t = dayStr(new Date());
+    if(v.nights.indexOf(t) === -1){ v.nights.push(t); v.nights.sort(); store(v); render(auto ? 'Tonight counted itself — you finished while the sleepy-time timer was running. Sweet dreams.' : 'Counted. That’s another night together.'); }
+    else render('Tonight is already counted — once a night is all it takes.');
+  }
+  var btn = document.getElementById('alStreakBtn');
+  if(btn) btn.addEventListener('click', function(){ countTonight(false); });
+  /* Auto-count: book finished while the sleepy-time timer is running. Observes only. */
+  var timerArmed = false, countedFor = '';
+  var sel = document.getElementById('timerSel');
+  if(sel) sel.addEventListener('change', function(){ if(this.value !== '0') timerArmed = true; });
+  var prog = document.getElementById('progress');
+  if(prog && window.MutationObserver){
+    new MutationObserver(function(){
+      var left = document.getElementById('timerLeft');
+      if(left && /left|Timer done/.test(left.textContent || '')) timerArmed = true;
+      var t = prog.textContent || '';
+      if(timerArmed && t.indexOf('Finished \u2014') === 0 && countedFor !== t){ countedFor = t; countTonight(true); }
+    }).observe(prog, { childList: true, characterData: true, subtree: true });
+  }
+  render('');
+})();
+</script>
+
+<script id="al-share-kit">
+/* Aloud share kit — Web Share API with copy-link fallback; Instagram/TikTok have no web post intent, so those use the share sheet / copy, honestly noted. */
+(function(){
+  var URL_ = "https://aloud.goldtouchstudio.com/", TEXT = "Aloud reads stories out loud \u2014 bedtime, drives, walks. The classics shelf is free to join and listen:", TITLE = "Aloud";
+  var note = document.getElementById("alShareNote");
+  function say(m){ if(note) note.textContent = m; }
+  function copyLink(done){
+    function ok(){ say(done || "Link copied — paste it anywhere."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(URL_).then(ok, function(){ say("Copy this link: " + URL_); }); }
+    else { say("Copy this link: " + URL_); }
+  }
+  function nativeShare(){
+    if(navigator.share){ navigator.share({title: TITLE, text: TEXT, url: URL_}).catch(function(){}); }
+    else copyLink("No share sheet on this device — link copied instead.");
+  }
+  var b;
+  b = document.getElementById("alShareNative"); if(b) b.addEventListener("click", nativeShare);
+  b = document.getElementById("alShareCopy"); if(b) b.addEventListener("click", function(){ copyLink(); });
+  b = document.getElementById("alShareReels"); if(b) b.addEventListener("click", function(){
+    if(navigator.share){ navigator.share({title: TITLE, text: TEXT, url: URL_}).then(function(){ say("Shared — Instagram and TikTok don't offer a web post link, so the share sheet (or a copied link) is the honest way in."); }).catch(function(){}); }
+    else copyLink("Instagram and TikTok don't offer a web post link — link copied; paste it into your bio or a post there.");
+  });
+  function wrap(ctx, text, x, y, maxW, lh){ var words = text.split(" "), line = "", yy = y;
+    for(var i=0;i<words.length;i++){ var t = line ? line + " " + words[i] : words[i];
+      if(ctx.measureText(t).width > maxW && line){ ctx.fillText(line, x, yy); line = words[i]; yy += lh; } else line = t; }
+    if(line) ctx.fillText(line, x, yy); return yy; }
+  function draw(id){
+    var cv = document.getElementById(id); if(!cv) return; var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    var g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#1D6FB8"); g.addColorStop(1,"#155E9E");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#FFB703"; ctx.globalAlpha = .16;
+    for(var i=0;i<26;i++){ var x = (i*197)%W, y = (i*389)%H; ctx.beginPath(); ctx.arc(x,y,3.2,0,7); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.textAlign = "center";
+    ctx.font = Math.round(W*0.20) + "px serif"; ctx.fillText("📖", W/2, H*0.30);
+    ctx.fillStyle = "#FFFDF8"; ctx.font = "800 " + Math.round(W*0.105) + "px system-ui, sans-serif";
+    ctx.fillText(TITLE, W/2, H*0.30 + W*0.16);
+    ctx.font = "400 " + Math.round(W*0.048) + "px system-ui, sans-serif"; ctx.fillStyle = "#FFB703";
+    wrap(ctx, "Pick the story \u2014 Aloud does the reading.", W/2, H*0.30 + W*0.26, W*0.82, W*0.066);
+    ctx.fillStyle = "#FFFDF8"; ctx.font = "700 " + Math.round(W*0.036) + "px system-ui, sans-serif";
+    ctx.fillText("Free to join", W/2, H - W*0.16);
+    ctx.font = "400 " + Math.round(W*0.031) + "px system-ui, sans-serif"; ctx.fillStyle = "#FFB703";
+    ctx.fillText(URL_.replace("https://www.",""), W/2, H - W*0.09);
+  }
+  draw("alCardSq"); draw("alCardTall");
+  function dl(id, name){ var cv = document.getElementById(id); if(!cv) return;
+    if(cv.toBlob){ cv.toBlob(function(blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); }
+    else { var a2 = document.createElement("a"); a2.href = cv.toDataURL("image/png"); a2.download = name; a2.click(); } }
+  b = document.getElementById("alDlSq"); if(b) b.addEventListener("click", function(){ dl("alCardSq", "al-share-card-1080x1080.png"); });
+  b = document.getElementById("alDlTall"); if(b) b.addEventListener("click", function(){ dl("alCardTall", "al-share-card-1080x1920.png"); });
+})();
+</script>
+
+<script id="csSignupScript">
+(function(){
+var f=document.getElementById('csForm');if(!f)return;
+f.addEventListener('submit',function(ev){ev.preventDefault();
+var btn=f.querySelector('.cs-go');btn.disabled=true;btn.textContent='Sending…';
+var p=new URLSearchParams();
+f.querySelectorAll('[data-entry]').forEach(function(el){var e=el.getAttribute('data-entry');
+if(el.getAttribute('data-kind')==='date'){if(!el.value)return;var d=el.value.split('-');p.set('entry.'+e+'_year',d[0]);p.set('entry.'+e+'_month',String(parseInt(d[1],10)));p.set('entry.'+e+'_day',String(parseInt(d[2],10)));}
+else if(el.value){p.set('entry.'+e,el.value);}});
+function done(){f.style.display='none';var s=document.getElementById('csDone');if(s){s.style.display='block';s.scrollIntoView({block:'center',behavior:'smooth'});}}
+fetch(f.getAttribute('data-post'),{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()}).then(done).catch(done);});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.querySelectorAll('.cs-mic').forEach(function(b){if(!SR){b.style.display='none';return;}
+b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-target'));if(!t)return;var r=new SR();r.lang='en-US';r.onresult=function(e){t.value=(t.value?t.value+' ':'')+e.results[0][0].transcript;};r.start();});});
+})();
+</script>
+</body>
+</html>
