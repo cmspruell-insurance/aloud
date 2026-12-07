@@ -234,6 +234,8 @@ summary::-webkit-details-marker{display:none}
     <h1>Great stories, <span class="hl">pages that turn</span> themselves.</h1>
     <p class="lede">Pick a story from the free Kids Library, press the big <b>Read at my pace</b> button, and follow along — Aloud turns the pages of children&rsquo;s classics for you, at exactly your reading speed. Or switch to Speed read and watch the words one at a time. Grown-ups: it&rsquo;s free, there are no ads, and there are no accounts for kids.</p>
     <a class="btn" href="#kids">🧒 Start reading</a>
+    <button type="button" class="btn rsvp-entry" style="background:#1D6FB8;color:#fff;box-shadow:0 8px 20px rgba(29,111,184,.35);margin-left:8px">⚡ Speed read (RSVP)</button>
+    <p class="fine" style="margin-top:10px"><b>⚡ Speed Read (RSVP)</b> — Aloud&rsquo;s one-word-at-a-time reader. The words flash in one spot at your pace, so your eyes never lose their place. Tap the blue button and a starter story opens straight in Speed read.</p>
     <div class="band-chips" aria-label="Pick an age band">
       <a class="chip" href="#library" data-band-link="1">🐣 About ages 4–7</a>
       <a class="chip" href="#library" data-band-link="2">🦊 About ages 6–9</a>
@@ -340,17 +342,22 @@ textarea.field{min-height:104px;resize:vertical}
     <div class="kids-wrap" id="kids">
       <h3>🧒 The Kids Shelf — start here!</h3>
       <p class="kids-sub">Children&rsquo;s classics up to about a 6th-grade reading level, every one public domain and free to read in full. Tap <b>Read</b> and the whole book loads — set your reading pace, slow it down for bedtime, and press play: the pages turn on their own. Reading bands are approximate (&ldquo;about&rdquo;), because every reader is different.</p>
+      <div class="libpromo" id="rsvpPromo" style="margin:0 0 20px">
+        <div class="libpromo-big">⚡ Speed Read (RSVP) — one word at a time</div>
+        <p>Too wiggly to follow the lines? Speed Read flashes each word in the same spot, at exactly your pace — no losing your place, ever. It works with every book here: open any story and tap <b>⚡ Speed read</b> in the reader, or start right now with a starter story.</p>
+        <button type="button" class="btn rsvp-entry" style="background:#1D6FB8;color:#fff">⚡ Start Speed read now</button>
+      </div>
       <div class="shelf" id="kidsShelf"></div>
       <p class="v14-free-note"><b>Free means the whole story:</b> every book on the Kids Shelf and in the Big Library is free to read from the first page to the very last — endings included. Nothing on these shelves is locked, and no story ever stops partway to ask for money.</p>
       <p class="kids-note"><b>A note for grown-ups, plainly:</b> the Kids Shelf is classics and openly licensed books. Newer picture books from the store aren&rsquo;t in the free library — those are the publisher&rsquo;s to sell — but any book you own can be page-scanned and read here, and picture books are perfect for it: short books, few pages, one quick bedtime scan. Scan a kids&rsquo; cover above and Aloud checks the Kids Shelf first.</p>
       <p class="kids-note">More free kids&rsquo; books, openly licensed for anyone to read: <a href="https://open.storyweaver.org.in/" target="_blank" rel="noopener">StoryWeaver by Pratham Books</a> — thousands of open storybooks in many languages — plus the African Storybook and Book Dash collections, and the Global Digital Library. Those libraries live on their own sites; Aloud links you there rather than copying their books.</p>
     
       <div class="library" id="library">
-        <h4>📚 The Big Library — 9,314 free books</h4>
+        <h4>📚 The Big Library — 9,338 free books</h4>
         <p class="lib-count" id="libCount">Opening the library&hellip;</p>
         <button type="button" class="btn small ghost lib-retry" id="libRetry" hidden>↻ Try loading the library again</button>
         <p class="lib-sell">Thousands of the most-loved books ever written — <i>Alice&rsquo;s Adventures in Wonderland</i>, <i>Peter Pan</i>, <i>Treasure Island</i>, <i>Little Women</i>, <i>A Christmas Carol</i>, <i>The Jungle Book</i>, <i>Black Beauty</i>, <i>Heidi</i> — every one free, every one ready to read. Type a title or an author and start reading.</p>
-        <input class="field lib-search" id="libSearch" type="search" placeholder="🔍 Search 9,314 books — title or author&hellip;" aria-label="Search the Kids Library">
+        <input class="field lib-search" id="libSearch" type="search" placeholder="🔍 Search 9,338 books — title or author&hellip;" aria-label="Search the Kids Library">
         <div class="lib-chips" role="group" aria-label="Filter by age band">
           <button type="button" class="lchip on" data-band="0">All ages</button>
           <button type="button" class="lchip" data-band="1">🐣 About 4&ndash;7</button>
@@ -2082,7 +2089,7 @@ function renderLib() {
 function loadLibCatalog() {
   if (libData || libLoading) return;
   libLoading = true;
-  $("libCount").textContent = "Opening the library — fetching the 9,314-book list…";
+  $("libCount").textContent = "Opening the library — fetching the 9,338-book list…";
   fetch("kids-catalog.json").then(function (r) { return r.json(); }).then(function (data) {
     libData = data; libLoading = false; libShown = LIB_PAGE;
     var rbOk = $("libRetry"); if (rbOk) rbOk.hidden = true;
@@ -2187,6 +2194,12 @@ var POPULAR_BOOKS = [
   [10607, "The Real Mother Goose", "Blanche Fisher [Illustrator] Wright", 1],
   [770, "The Story of the Treasure Seekers Being the Adventures of the Bastable Children in Search of a Fortune", "E. Nesbit", 3],
   [1154, "The Voyages of Doctor Dolittle", "Hugh Lofting", 3],
+  [14838, "The Tale of Peter Rabbit", "Beatrix Potter", 1],
+  [33361, "Ozma of Oz", "L. Frank Baum", 3],
+  [26624, "The Road to Oz", "L. Frank Baum", 3],
+  [215, "The Call of the Wild", "Jack London", 3],
+  [3070, "The Hound of the Baskervilles", "Arthur Conan Doyle", 3],
+  [157, "Daddy-Long-Legs", "Jean Webster", 3],
 ];
 function libDefFromRow(row) {
   return { id: "kids-lib-" + row[0], pg: row[0], title: row[1], author: row[2], band: LIB_BAND_LABEL[row[3]] };
@@ -5491,6 +5504,38 @@ h2{ margin-bottom:var(--sp-2); }
   }
   W.__rsvp = { open: open, close: close,
     state: function () { return { open: R.open, playing: R.playing, sent: R.sent, wi: R.wi, words: R.words.length, wpm: PACE.wpm }; } };
+})();
+</script>
+
+<script>
+/* Apps Pass 2026-12-06 — entry-level Speed Read (RSVP) buttons.
+   Additive only: uses the existing reader (__rsvp.open) and the
+   existing loadKidsBook() path; touches no storage keys. If a book
+   is already open, Speed read starts on it; otherwise the first
+   Kids Shelf starter story is loaded and Speed read opens on it. */
+(function () {
+  "use strict";
+  function ready() { return window.S && window.S.book && window.S.sents && window.S.sents.length; }
+  function start() {
+    if (window.__rsvp && ready()) { window.__rsvp.open(); return; }
+    var def = (window.KIDS_CATALOG || [])[0];
+    if (!def || typeof window.loadKidsBook !== "function") {
+      var r = document.getElementById("reader");
+      if (r) r.scrollIntoView({ behavior: "smooth" });
+      var b = document.getElementById("rsvpBtn"); if (b) b.click();
+      return;
+    }
+    try { window.loadKidsBook(def, null); } catch (e) {}
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (ready()) { clearInterval(iv); if (window.__rsvp) window.__rsvp.open(); }
+      else if (tries > 40) clearInterval(iv);
+    }, 500);
+  }
+  document.querySelectorAll(".rsvp-entry").forEach(function (b) {
+    b.addEventListener("click", start);
+  });
 })();
 </script>
 
