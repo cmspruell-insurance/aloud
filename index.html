@@ -5539,5 +5539,90 @@ h2{ margin-bottom:var(--sp-2); }
 })();
 </script>
 
+
+<style id="lap-style-aloud">
+/* Morning Lap Story (Idea 16) — additive: a slim 3-stop lap path at the top of
+   the reader for the day's first reading session. Touches nothing else. */
+#aloudLap{display:none;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff)}
+#aloudLap.on{display:block}
+#aloudLap .lap-title{font-weight:800;font-size:.95rem;margin:0 0 8px}
+#aloudLap .lap-track{position:relative;height:8px;border-radius:999px;background:rgba(127,127,127,.25);margin:16px 8px 8px}
+#aloudLap .lap-fill{position:absolute;left:0;top:0;height:8px;border-radius:999px;background:#e9a13b;width:0;transition:width .4s ease}
+#aloudLap .lap-stops{display:flex;justify-content:space-between;margin:0}
+#aloudLap .lap-stop{display:flex;flex-direction:column;align-items:center;gap:4px;width:33%;font-size:.85rem;font-weight:700;opacity:.55}
+#aloudLap .lap-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(127,127,127,.5);background:transparent;margin-top:-20px}
+#aloudLap .lap-stop.done{opacity:1}
+#aloudLap .lap-stop.done .lap-dot{background:#e9a13b;border-color:#e9a13b}
+#aloudLap .lap-note{margin:8px 0 0;font-size:.88rem;opacity:.75;min-height:1.2em}
+</style>
+<script id="lap-script-aloud">
+/* Morning Lap Story — ADDITIVE ONLY. This script never touches the reader, its
+   pace engine (word clock / WPM / RSVP) or any existing storage key. It only
+   observes window.S (book + sentence index) the way the bedtime-streak script
+   observes #progress. Aloud has no morning/bedtime mode switch, so the lap
+   frames the FIRST reading session of the day: the first book opened today
+   starts the lap (Wake / Wander / Wonder = the first three sections), and the
+   markers fill as the reader reaches each section. Once the lap is finished,
+   later sessions that day show the plain reader, exactly as before.
+   State: NEW localStorage key 'aloud.lap.v1' = { date, maxSec, done }. */
+(function(){
+  "use strict";
+  var KEY = "aloud.lap.v1";
+  var STOPS = ["Wake", "Wander", "Wonder"];
+  function dayStr(d){ return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+  function load(){ try{ var v = JSON.parse(localStorage.getItem(KEY) || "null"); if(v && typeof v.date === "string") return v; }catch(e){} return null; }
+  function save(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  var reader = document.getElementById("reader");
+  if(!reader) return;
+  var bar = document.createElement("div");
+  bar.id = "aloudLap";
+  bar.setAttribute("aria-label", "Morning lap progress");
+  bar.innerHTML = '<p class="lap-title">🌅 Morning Lap Story — a short lap to start the day</p>'
+    + '<div class="lap-track" aria-hidden="true"><div class="lap-fill" id="lapFill"></div></div>'
+    + '<div class="lap-stops">'
+    + STOPS.map(function(n,i){ return '<span class="lap-stop" data-lap-stop="'+i+'"><span class="lap-dot"></span>'+n+'</span>'; }).join("")
+    + '</div><p class="lap-note" id="lapNote" role="status"></p>';
+  reader.insertBefore(bar, reader.firstChild);
+  var fill = bar.querySelector("#lapFill"), note = bar.querySelector("#lapNote");
+  var stops = bar.querySelectorAll(".lap-stop");
+  var active = false, st = load(), today = dayStr(new Date());
+  if(st && st.date === today && st.done) st = st; /* finished earlier today: stay plain */
+  function filledCount(){ return st ? Math.max(0, Math.min(3, (st.maxSec|0) + 1)) : 0; }
+  function render(){
+    if(!active) return;
+    var n = st.done ? 3 : filledCount();
+    fill.style.width = Math.round(n/3*100) + "%";
+    stops.forEach(function(el,i){ el.classList.toggle("done", i < n); });
+    note.textContent = st.done
+      ? "Lap complete — Wake, Wander, Wonder, all three. Nice start to the day."
+      : "On the " + STOPS[Math.max(0, Math.min(2, st.maxSec|0))] + " page of the lap — the markers fill as the morning story goes.";
+  }
+  function currentSection(){
+    var S = window.S;
+    if(!S || !S.book || !S.sents || !S.sents.length) return -1;
+    if(S.passageOf && S.passageOf[S.idx] != null) return S.passageOf[S.idx];
+    return 0;
+  }
+  function tick(){
+    var S = window.S;
+    if(!S || !S.book || !S.sents || !S.sents.length) return;
+    if(S.book.noSpeak) return;
+    if(!active){
+      var cur = load();
+      if(cur && cur.date === today && cur.done) return; /* lap already done today — plain reader */
+      st = (cur && cur.date === today) ? cur : { date: today, maxSec: 0, done: false };
+      active = true; bar.classList.add("on"); save(st);
+    }
+    var sec = currentSection();
+    if(sec > st.maxSec){ st.maxSec = sec; if(st.maxSec >= 2) st.done = true; save(st); }
+    var prog = document.getElementById("progress");
+    if(prog && /^Finished/.test(prog.textContent || "") && !st.done){ st.done = true; st.maxSec = Math.max(st.maxSec, 2); save(st); }
+    render();
+  }
+  setInterval(tick, 500);
+  window.__aloudLap = { key: KEY, stops: STOPS.slice(), state: function(){ return { active: active, stored: load() }; } };
+})();
+</script>
+
 </body>
 </html>
