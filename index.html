@@ -1160,7 +1160,7 @@ function unwrapLines(lines) {
     cur.push(s);
   });
   if (cur.length) paras.push(cur.join(" "));
-  return paras.map(function (p) { return p.replace(/\s+/g, " ").replace(/_/g, "").trim(); }).filter(Boolean);
+  return paras.map(function (p) { return p.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\bCottontail\b/g, "Cotton-tail").replace(/_/g, "").trim(); }).filter(Boolean);
 }
 function textToBook(title, author, raw, id) {
   var start = raw.search(/\*\*\* START OF (THE|THIS) PROJECT GUTENBERG/);
@@ -1190,6 +1190,18 @@ function textToBook(title, author, raw, id) {
     else if (w > byHead[k].w) byHead[k] = { s: s, w: w };
   });
   sections = order.map(function (k) { return byHead[k].s; });
+  /* Fix-All Pass 2026-12-08 (A4): title pages repeat short imprint lines
+     (e.g. the publisher name appears on the title page AND the imprint
+     page of the Gutenberg Peter Rabbit) — drop any later exact repeat of
+     a short paragraph within the first section only. */
+  if (sections.length && sections[0]) {
+    var seenFm = {};
+    sections[0].paras = sections[0].paras.filter(function (p) {
+      var k = p.toLowerCase();
+      if (p.length <= 80 && seenFm[k]) return false;
+      seenFm[k] = 1; return true;
+    });
+  }
   if (!sections.length) sections = [{ heading: "Full text", paras: unwrapLines(lines) }];
   return { id: id, title: title, author: author, sections: sections };
 }
@@ -3246,8 +3258,8 @@ window.__bv={product:"aloud",features:{readingLantern:{start:startLantern,stop:s
   $("kdMin").addEventListener("click", kdClose);
   $("kdCoverBtn").addEventListener("click", function () { mode === "cover" ? kdShowPage() : kdShowCover(); });
   $("kdPlay").addEventListener("click", kdTogglePlay);
-  $("kdPrev").addEventListener("click", function () { if (curPage > 0) { curPage--; renderPage(-1); } });
-  $("kdNext").addEventListener("click", function () { if (curPage < pages.length - 1) { curPage++; renderPage(1); } });
+  $("kdPrev").addEventListener("click", function () { if (curPage > 0) { curPage--; if (window.jumpTo && pages[curPage]) jumpTo(pages[curPage][0]); renderPage(-1); } });
+  $("kdNext").addEventListener("click", function () { if (curPage < pages.length - 1) { curPage++; if (window.jumpTo && pages[curPage]) jumpTo(pages[curPage][0]); renderPage(1); } });
   $("kdMenuBtn").addEventListener("click", function () { menuEl.hidden = !menuEl.hidden; syncPlayBtn(); syncBedBtn(); syncModeBtns(); });
   $("kdMenuView").addEventListener("click", function () { menuEl.hidden = true; mode === "cover" ? kdShowPage() : kdShowCover(); });
   function syncBedBtn() {
@@ -5850,5 +5862,66 @@ window.__aloudDec8={puzzleKey:PUZ_KEY,tidyKey:TIDY_KEY,beltKey:BELT_KEY,state:fu
 })();
 </script>
 
+
+<style id="fixall-style">
+/* ===== Fix-All Pass 2026-12-08 — Addendum 2 (Aloud) fixes =====
+   A1/A3: while the full-screen reader is open it is the ONLY reader:
+   the page reader underneath is hidden and the sound-effects bubble
+   (z-index 9999, above kdFS at 9995) no longer floats over it. */
+#kdFS{z-index:10000}
+body.fix-fs-open #v9Views{visibility:hidden}
+body.fix-fs-open #appsfx-toggle{display:none}
+/* A2: the main reader's control pill is sticky (it already was, at the
+   bottom) — pin the reader header too, so title + controls stay
+   reachable while the highlight auto-scrolls the page. */
+#reader .reader-head{position:sticky;top:0;z-index:55;background:var(--paper,#FFFDF8)}
+/* A5: shelf cards — equal heights, action buttons aligned at the
+   bottom, titles always fully readable (wrap, never clip). */
+#kidsShelf{align-items:stretch}
+#kidsShelf .kidcard{display:flex;flex-direction:column}
+#kidsShelf .kidcard .btn{margin-top:auto}
+.bookcard{display:flex;flex-direction:column}
+.bookcard .btn{margin-top:auto}
+.b-title{overflow-wrap:anywhere;word-break:break-word}
+.cover-ph-t{overflow-wrap:anywhere;word-break:break-word}
+#libShelf{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+/* A5: the Resume strip stays fully visible above the sticky app bar. */
+#aloudResumeStrip{z-index:1400;margin-bottom:10px}
+</style>
+<script id="fixall-script">
+(function () {
+  "use strict";
+  var D = document;
+  /* A1/A3 — one visible reader: mark the body while #kdFS is open. */
+  var fs = D.getElementById("kdFS");
+  if (fs) {
+    var sync = function () { D.body.classList.toggle("fix-fs-open", fs.classList.contains("kd-open")); };
+    new MutationObserver(sync).observe(fs, { attributes: true, attributeFilter: ["class"] });
+    sync();
+    /* A1 — chrome summon: the FS top bar / bottom pill fade out while
+       playing (kd-chrome-off, pointer-events:none). A tap anywhere on
+       the FS reader must bring them back; the engine only listened for
+       taps landing exactly on the page element, and most of the page is
+       sentence spans, so taps did nothing and the controls looked dead.
+       Summon on any pointerdown inside the FS reader. */
+    fs.addEventListener("pointerdown", function () {
+      if (fs.classList.contains("kd-chrome-off")) fs.classList.remove("kd-chrome-off");
+    }, true);
+  }
+  /* A5 — the floating sound button keeps its accessible name, gains a
+     pressed state, and is labelled for every user. */
+  var iv = setInterval(function () {
+    var b = D.getElementById("appsfx-toggle");
+    if (b) {
+      if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", "Toggle page sounds");
+      if (!b.title) b.title = "Page sounds on/off";
+      b.setAttribute("aria-pressed", b.textContent.indexOf("\uD83D\uDD07") >= 0 ? "true" : "false");
+      clearInterval(iv);
+    }
+  }, 600);
+  setTimeout(function () { clearInterval(iv); }, 15000);
+  window.__fixall = { fsSync: true, build: "fixall-2026-12-08" };
+})();
+</script>
 </body>
 </html>
