@@ -6229,5 +6229,237 @@ window.__dec10aloud={key:KEY,render:render,pick:function(){return current?curren
 </script>
 <!-- /DEC10 aloud -->
 
+<!-- DEC12 aloud: Idea 16 Snap-the-Cover Sticker + Idea 17 Verse Loop + Idea 31 Stop-Motion Toggle -->
+<style id="dec12-style-aloud">
+#d12Panel{max-width:1060px;margin:14px auto;padding:16px 20px;background:#FFFDF8;border:2px dashed #FFB703;border-radius:20px;box-shadow:0 10px 30px rgba(29,111,184,.12)}
+#d12Panel .d12-kicker{font-size:.78rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#B34700;margin:0 0 8px}
+#d12StickerBtn{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid #FFB703;border-radius:18px;padding:14px 22px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 #FFB703;transform:rotate(-2deg)}
+#d12StickerBtn:active{transform:rotate(-2deg) scale(.96)}
+#d12StickerBtn .d12-word{font-size:1.7rem;font-weight:900;color:#1D6FB8;line-height:1.1}
+#d12StickerBtn .d12-hint{font-size:.85rem;font-weight:800;color:#5B7A90}
+#d12StickerBtn.d12-tapped{animation:d12Wiggle .5s ease}
+@keyframes d12Wiggle{0%{transform:rotate(-2deg)}30%{transform:rotate(3deg) scale(1.06)}60%{transform:rotate(-4deg)}100%{transform:rotate(-2deg)}}
+#d12Pron{font-size:1.05rem;font-weight:800;margin:10px 0 0;min-height:1.3em}
+#d12Note{font-size:.88rem;opacity:.75;margin:6px 0 0}
+.d12-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.d12-toggle{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #1D6FB8;background:#fff;color:#1D6FB8;font:inherit;font-weight:900;cursor:pointer}
+.d12-toggle[aria-pressed="true"]{background:#1D6FB8;color:#fff}
+#d12VerseStatus{font-size:.92rem;font-weight:700}
+.sent.d12-verse-hl{background:#FFE9B8;box-shadow:0 0 0 2px #FFE9B8;border-radius:4px}
+.kd-sent.d12-verse-hl{background:#FFE9B8}
+body.d12-stopmotion #kdPage.kd-turn-next{animation:kdTurnNext .48s steps(4,end)}
+body.d12-stopmotion #kdPage.kd-turn-prev{animation:kdTurnPrev .48s steps(4,end)}
+body.d12-stopmotion #kdPage .kd-sent{transition:background .3s steps(3,end),box-shadow .3s steps(3,end)}
+body.d12-stopmotion #kdFS,body.d12-stopmotion #kdFS.kd-open{transition:opacity .32s steps(4,end),transform .32s steps(4,end),visibility 0s}
+body.d12-stopmotion .sent{transition:none}
+body.d12-stopmotion .sent.hl{animation:d12StepHl .3s steps(2,end)}
+@keyframes d12StepHl{0%{background:transparent}100%{background:#FFE1A1}}
+@media (prefers-reduced-motion: reduce){#d12StickerBtn.d12-tapped{animation:none}body.d12-stopmotion #kdPage.kd-turn-next,body.d12-stopmotion #kdPage.kd-turn-prev{animation:none}}
+</style>
+<script id="dec12-script-aloud">
+/* Dec 12 — Idea 16 (Snap-the-Cover Sticker Story) + Idea 17 (Verse
+   That Loops While You Linger) + Idea 31 (Stop-Motion Story Toggle),
+   ADDITIVE ONLY, in the pattern of the Dec 8-11 modules: this script
+   never touches the paced read-along engine, its word clock, RSVP, or
+   any existing storage key. It only READS window.S (book / sents /
+   idx / spans / playing / paused) and observes the reader DOM.
+   New storage keys ONLY:
+     aloud.dec12.sticker.v1    = { date, bookKey, word, tapped }
+     aloud.dec12.verse.v1      = { loops }
+     aloud.dec12.stopmotion.v1 = { on }
+
+   MORNING STORY: the house convention — the FIRST story opened today.
+   The sticker word is REAL DATA ONLY: a concrete noun found in the
+   book's own title, else in its first sentences (S.sents) — never
+   invented, and no image recognition is claimed anywhere.
+
+   HONEST DEVIATION (Idea 16 speech): Aloud has NO narration/speech
+   path — text-to-speech was scrapped by Christopher on 2026-12-06
+   (see the v19 engine comment: "Nothing is spoken, ever"). So the
+   sticker does NOT speak and does not resurrect speechSynthesis.
+   Tapping it shows a simple syllable pronunciation and wiggles —
+   the closest honest form inside the app's silent read-along design.
+
+   HONEST DEVIATION (Idea 17 audio): the app contains NO verse/song
+   audio and no verse audio element anywhere — stories are sentence
+   data read by the silent pace engine. So there is no audio to loop.
+   The closest honest form is built instead: for verse-like books
+   (title/heading says Verses/Poems/Rhymes/Songs, from the book's own
+   data), while the reader LINGERS (not playing) on a paragraph, the
+   highlight cycles gently through that paragraph's sentences and
+   loops; it stops cleanly the moment the reading position leaves
+   the paragraph (page/section turn, play, or a tap elsewhere). No
+   audio assets are fabricated.
+
+   BEDTIME RULE: bedtime is read live (same sources as Dec 11). If
+   bedtime is on, the sticker still shows but is disabled — no new
+   interactive demands — and every existing bedtime limit is left
+   untouched. The verse loop is silent and visual only.
+   Idea 31 is purely presentational: a body class that steps the
+   existing page-turn animations; narration, content and bedtime
+   logic are untouched. Default OFF = current behaviour. */
+(function(){
+"use strict";
+if(window.__dec12aloud) return;
+function $(id){return document.getElementById(id);}
+function dayStr(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function load(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:null;}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+var today=dayStr(new Date());
+function isBedtime(){
+  try{ if(window.__baAloud&&window.__baAloud.getState&&window.__baAloud.getState().bedtime) return true; }catch(e){}
+  var bb=$("ba-bedtime-btn");
+  if(bb&&(bb.getAttribute("aria-pressed")==="true"||bb.classList.contains("ba-on"))) return true;
+  try{ if(window.__v14&&window.__v14.state&&window.__v14.state().bedDim) return true; }catch(e){}
+  return false;
+}
+function bookKeyOf(S){ return S&&S.book ? String(S.book.id||S.book.title||"") : ""; }
+
+/* ---------- Idea 16: sticker word from the book's own data ---------- */
+var NOUNS=["rabbit","bear","fox","wolf","horse","cat","dog","duck","hen","lion","tiger","elephant","frog","mouse","pig","cow","sheep","goat","owl","whale","fish","bird","bee","ant","snake","turtle","monkey","dragon","wizard","witch","fairy","king","queen","prince","princess","giant","pirate","sailor","captain","garden","forest","jungle","island","sea","ocean","river","mountain","castle","house","tree","flower","sun","moon","star","snow","rain","wind","boat","ship","train","kite","ball","book","key","door","clock","lamp","cake","apple","egg","nut","stone","wood","gold","silver","diamond","velveteen","scarecrow","piglet","robin"];
+var STOP={the:1,a:1,an:1,of:1,and:1,or:1,to:1,in:1,on:1,at:1,by:1,for:1,with:1,from:1,my:1,his:1,her:1,its:1,it:1,as:1,is:1,was:1,are:1,be:1,this:1,that:1,adventures:1,tales:1,stories:1,story:1,book:1,child:1,children:1,little:1,great:1,good:1,old:1,new:1,first:1,second:1,through:1,into:1,about:1,when:1,what:1,who:1,how:1,all:1,any:1,had:1,has:1,have:1,been:1,were:1,will:1,would:1,could:1,said:1,says:1,one:1,two:1,very:1,just:1,there:1,their:1,them:1,they:1,then:1,than:1,over:1,under:1,after:1,before:1,again:1,once:1,upon:1,time:1,day:1,night:1,way:1,man:1,men:1,woman:1,boy:1,girl:1,mr:1,mrs:1,miss:1,chapter:1,part:1,volume:1,edition:1,illustrated:1,complete:1,other:1,more:1,much:1,many:1,some:1,no:1,not:1,so:1,if:1,but:1,up:1,down:1,out:1,off:1,now:1,here:1,see:1,go:1,went:1,came:1,got:1,get:1,made:1,make:1,took:1,take:1,knew:1,know:1,thought:1,think:1,looked:1,look:1,seemed:1,long:1,little_:1};
+function wordsOf(s){ return String(s||"").toLowerCase().replace(/[^a-z\s-]/g," ").split(/[\s-]+/).filter(function(w){return w.length>2;}); }
+function pickWord(S){
+  var titleWords=wordsOf(S.book.title);
+  var i,w;
+  for(i=0;i<titleWords.length;i++){ if(NOUNS.indexOf(titleWords[i])>=0) return titleWords[i]; }
+  var seen={};
+  var limit=Math.min(S.sents.length,14);
+  for(i=0;i<limit;i++){
+    var ws=wordsOf(S.sents[i].text);
+    for(var j=0;j<ws.length;j++){ if(NOUNS.indexOf(ws[j])>=0) return ws[j]; }
+  }
+  for(i=0;i<titleWords.length;i++){ w=titleWords[i]; if(!STOP[w]&&!seen[w]) return w; }
+  for(i=0;i<limit;i++){
+    var ws2=wordsOf(S.sents[i].text);
+    for(var k=0;k<ws2.length;k++){ if(!STOP[ws2[k]]) return ws2[k]; }
+  }
+  return "";
+}
+function syllables(w){
+  var parts=String(w).toLowerCase().replace(/[^a-z]/g,"").match(/[bcdfghjklmnpqrstvwxz]*[aeiouy]+[bcdfghjklmnpqrstvwxz]*(?=e?[bcdfghjklmnpqrstvwxz]+[aeiouy]|e?$)/g);
+  if(!parts||!parts.length) return [String(w)];
+  return parts.filter(Boolean);
+}
+var SKEY="aloud.dec12.sticker.v1";
+var sticker=load(SKEY)||{};
+if(sticker.date!==today) sticker={date:today,bookKey:"",word:"",tapped:false};
+function saveSticker(){ save(SKEY,sticker); }
+
+/* ---------- Idea 31: stop-motion ---------- */
+var MKEY="aloud.dec12.stopmotion.v1";
+var motion=load(MKEY)||{};
+if(typeof motion.on!=="boolean") motion.on=false;
+function applyMotion(){ document.body.classList.toggle("d12-stopmotion",!!motion.on); var b=$("d12MotionBtn"); if(b) b.setAttribute("aria-pressed",motion.on?"true":"false"); }
+
+/* ---------- Idea 17: verse loop state ---------- */
+var VKEY="aloud.dec12.verse.v1";
+var verse=load(VKEY)||{};
+if(typeof verse.loops!=="number") verse.loops=0;
+var verseParaKey="",verseStep=0,verseLastAdvance=0,verseCountedFor="";
+function isVerseBook(S){
+  if(!S||!S.book) return false;
+  var t=String(S.book.title||"");
+  if(/verses|poems|poetry|rhymes|nursery|songs/i.test(t)) return true;
+  var cur=S.sents&&S.sents[S.idx];
+  if(cur&&S.book.sections&&S.book.sections[cur.sec]&&/song|verse|chant/i.test(String(S.book.sections[cur.sec].heading||""))) return true;
+  return false;
+}
+function paraOf(S){
+  if(!S.book.sections||!S.sents[S.idx]) return null;
+  var sec=S.book.sections[S.sents[S.idx].sec];
+  if(!sec||!sec.paras) return null;
+  for(var i=0;i<sec.paras.length;i++){ if(sec.paras[i].indexOf(S.idx)>=0) return {key:S.sents[S.idx].sec+":"+i,idxs:sec.paras[i]}; }
+  return null;
+}
+function clearVerseHl(){ var els=document.querySelectorAll(".d12-verse-hl"); for(var i=0;i<els.length;i++) els[i].classList.remove("d12-verse-hl"); }
+
+/* ---------- panel ---------- */
+var panel=document.createElement("div");
+panel.id="d12Panel";
+panel.setAttribute("data-dec12-feature","sticker-verse-stopmotion");
+panel.innerHTML='<p class="d12-kicker">✂️ Today&rsquo;s story sticker</p>'
+ +'<div id="d12StickerWrap"><p style="margin:0;font-weight:700">Open today&rsquo;s first story and a word from its cover becomes a sticker here.</p></div>'
+ +'<p id="d12Pron" role="status" aria-live="polite"></p>'
+ +'<p id="d12Note">The sticker word comes from the book&rsquo;s own title and first page — no pictures are guessed or recognised. Aloud reads silently together (there is no spoken voice in the app), so the sticker shows you how to say the word instead of playing a sound.</p>'
+ +'<div class="d12-row"><button type="button" class="d12-toggle" id="d12MotionBtn" aria-pressed="false">🎞️ Stop-motion pages: Off</button>'
+ +'<span id="d12VerseStatus"></span></div>';
+var reader=$("reader");
+if(reader&&reader.parentNode) reader.parentNode.insertBefore(panel,reader);
+var motionBtn=$("d12MotionBtn");
+function paintMotionBtn(){ if(motionBtn) motionBtn.textContent=motion.on?"🎞️ Stop-motion pages: On":"🎞️ Stop-motion pages: Off"; }
+if(motionBtn) motionBtn.addEventListener("click",function(){ motion.on=!motion.on; save(MKEY,motion); applyMotion(); paintMotionBtn(); });
+applyMotion(); paintMotionBtn();
+
+var stickerWordShown="";
+function renderSticker(S){
+  var wrap=$("d12StickerWrap"); if(!wrap) return;
+  var bed=isBedtime();
+  if(sticker.tapped&&sticker.word){
+    wrap.innerHTML='<button type="button" id="d12StickerBtn" '+(bed?"disabled aria-disabled=\"true\"":"")+'><span class="d12-word">'+esc(sticker.word)+'</span><span class="d12-hint">'+(bed?"🌙 quiet sticker — bedtime":"tap again to practise")+'</span></button>';
+  } else {
+    wrap.innerHTML='<button type="button" id="d12StickerBtn" '+(bed?"disabled aria-disabled=\"true\"":"")+'><span class="d12-word">'+esc(stickerWordShown)+'</span><span class="d12-hint">'+(bed?"🌙 quiet sticker — bedtime":"👆 tap the sticker word")+'</span></button>';
+  }
+  var btn=$("d12StickerBtn");
+  if(btn&&!bed) btn.addEventListener("click",onStickerTap);
+}
+function onStickerTap(){
+  if(isBedtime()) return;
+  if(!stickerWordShown) return;
+  sticker.tapped=true; sticker.word=stickerWordShown; saveSticker();
+  var syl=syllables(stickerWordShown);
+  var pron=$("d12Pron");
+  if(pron) pron.textContent="Say it slowly: "+syl.join(" · ")+" — together: "+stickerWordShown+".";
+  var btn=$("d12StickerBtn");
+  if(btn){ btn.classList.remove("d12-tapped"); void btn.offsetWidth; btn.classList.add("d12-tapped"); }
+}
+
+/* ---------- shared tick (reads only) ---------- */
+function tick(){
+  var S=window.S;
+  /* Idea 31 stays applied even as the DOM changes. */
+  if(document.body&&document.body.classList.contains("d12-stopmotion")!==!!motion.on) applyMotion();
+  if(!S||!S.book||S.book.noSpeak||!S.sents||!S.sents.length){ clearVerseHl(); return; }
+  var bk=bookKeyOf(S);
+  if(sticker.date!==today){ sticker={date:today,bookKey:"",word:"",tapped:false}; }
+  if(!sticker.bookKey){ sticker.bookKey=bk; saveSticker(); }
+  if(sticker.bookKey===bk){
+    var w=pickWord(S);
+    if(w&&w!==stickerWordShown){ stickerWordShown=w; renderSticker(S); }
+    else if(w&&!$("d12StickerBtn")){ renderSticker(S); }
+  }
+  /* Idea 17: gentle highlight loop while lingering on a verse page. */
+  var vs=$("d12VerseStatus");
+  if(isVerseBook(S)&&!S.playing){
+    var para=paraOf(S);
+    if(para&&para.idxs.length>1){
+      if(vs) vs.textContent="🎵 Verse page — the lines glow in a gentle loop while you linger here. (This story has no song audio in Aloud, so the loop is the glowing read-along, not a sound.)";
+      if(para.key!==verseParaKey){ verseParaKey=para.key; verseStep=0; verseLastAdvance=0; clearVerseHl(); }
+      var now=Date.now();
+      if(now-verseLastAdvance>=2600){
+        verseLastAdvance=now;
+        clearVerseHl();
+        var gi=para.idxs[verseStep%para.idxs.length];
+        if(S.spans&&S.spans[gi]) S.spans[gi].classList.add("d12-verse-hl");
+        verseStep++;
+        if(verseStep%para.idxs.length===0&&verseCountedFor!==para.key+":"+Math.floor(verseStep/para.idxs.length)){
+          verse.loops++; save(VKEY,verse);
+        }
+      }
+    } else { clearVerseHl(); if(vs) vs.textContent=""; }
+  } else {
+    if(verseParaKey){ verseParaKey=""; clearVerseHl(); }
+    if(vs) vs.textContent=S.playing?"":"";
+  }
+}
+setInterval(tick,400);
+window.__dec12aloud={stickerKey:SKEY,verseKey:VKEY,motionKey:MKEY,
+  state:function(){return {sticker:load(SKEY),verse:load(VKEY),motion:load(MKEY),bedtime:isBedtime(),word:stickerWordShown};},
+  pickWord:pickWord,syllables:syllables,isVerseBook:isVerseBook};
+})();
+</script>
+<!-- /DEC12 aloud -->
+
 </body>
 </html>
