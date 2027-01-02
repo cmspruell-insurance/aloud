@@ -8758,5 +8758,58 @@ render();
 })();
 </script>
 <!-- /JAN1 aloud #32 -->
+
+<!-- JAN2 aloud #14 -->
+<section class="d02" id="jan2-aloud-14">
+<style>
+.d02{border:2px solid #C62828;border-radius:16px;padding:16px;margin:22px auto;max-width:560px;background:#fff;color:#212121;font-family:inherit}
+.d02 h3{margin:0 0 6px;font-size:1.12rem;color:#C62828}
+.d02 p{margin:4px 0;line-height:1.45}
+.d02 .status{font-weight:700;margin-top:10px;min-height:1.3em}
+.d02 button{font-size:1rem;padding:12px 14px;border-radius:12px;border:2px solid #C62828;background:#fff;color:#212121;cursor:pointer;min-height:48px}
+.d02 button.done{background:#C62828;color:#fff}
+.d02 button:active{transform:scale(.97)}
+.d02 input[type=text],.d02 textarea,.d02 select{font-size:1rem;padding:11px;border-radius:10px;border:2px solid #9E9E9E;width:100%;box-sizing:border-box;margin:4px 0;min-height:48px}
+.d02 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.d02 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.d02 .grid .cell{min-height:56px;font-size:1.2rem}
+.d02 .card{border:2px dashed #C62828;border-radius:12px;padding:12px;margin:10px 0;background:#FFEBEE}
+.d02 .big{font-size:1.3rem;text-align:center;padding:8px}
+.d02 .scene{font-size:1.6rem;text-align:center;padding:10px;letter-spacing:.1em}
+.d02 .bar{height:12px;background:#FFCDD2;border-radius:6px;overflow:hidden;margin:8px 0}
+.d02 .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD54F,#FF8F00);width:0%}
+.d02 .flip{transform:rotate(180deg);border:1px dashed #9E9E9E;border-radius:12px;padding:10px;margin:10px 0}
+.d02 ul.lst{list-style:none;padding:0;margin:8px 0}
+.d02 ul.lst li{border:1px solid #E0E0E0;border-radius:10px;padding:8px 10px;margin:6px 0}
+.d02 .holdbar{height:10px;background:#FFCDD2;border-radius:6px;overflow:hidden;margin:8px 0}
+.d02 .holdbar i{display:block;height:100%;background:#C62828;width:0%}
+body.fm-on section.d02{display:none!important}
+</style>
+<h3>🏆 Family-Made Official Morning Story</h3>
+<p>A family builds a story chart — page order plus sound-cue beats — and shares it by code. One family chart a month is named the app’s Official Morning Story template for everyone, credited to its makers. (Code-sharing only — no accounts, no submissions system.)</p><label>Family name (for the credit) <input type="text" class="fam" placeholder="e.g. The Spruell Family"></label><div class="row"><button type="button" data-c="🌅 Wake page">🌅 Wake page</button><button type="button" data-c="🥣 Breakfast page">🥣 Breakfast page</button><button type="button" data-c="🔔 Bell beat">🔔 Bell beat</button><button type="button" data-c="🦉 Owl page">🦉 Owl page</button><button type="button" data-c="🎵 Song beat">🎵 Song beat</button></div><p>Story chart: <strong class="seq">— empty —</strong></p><div class="row"><button type="button" class="code">Make the family chart code</button></div><div class="card codebox" hidden></div>
+<p class="status" role="status"></p>
+</section>
+<script>
+(function(){
+var root=document.getElementById('jan2-aloud-14');
+if(!root) return;
+var KEY='jan2.aloud.14.v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+function say(t){ root.querySelector('.status').textContent=t; }
+
+var d=load(); if(!d.seq) d.seq=[];
+var CHIPS=['🌅 Wake page','🥣 Breakfast page','🔔 Bell beat','🦉 Owl page','🎵 Song beat'];
+function render(){
+ root.querySelector('.seq').textContent= d.seq.length? d.seq.join(' → ') : '— empty —';
+ if(d.seq.length>=3) say('A real story chart — order and beats together. Make the code and it can be this month’s Official.');
+}
+root.querySelectorAll('button[data-c]').forEach(function(b){ b.addEventListener('click', function(){ var c=b.getAttribute('data-c'); if(d.seq.indexOf(c)>=0){ say('Already in the chart.'); return; } d.seq.push(c); save(d); render(); }); });
+root.querySelector('.code').addEventListener('click', function(){ var fam=root.querySelector('.fam').value.trim(); if(d.seq.length<3){ say('Build at least 3 beats first.'); return; } if(!fam){ say('Add the family name — the Official is credited to its makers.'); return; } d.fam=fam; var code=d.seq.map(function(c){ return CHIPS.indexOf(c); }).join('-'); var box=root.querySelector('.codebox'); box.hidden=false; box.innerHTML='🔑 Family chart code: <strong>'+code+'</strong><br>🏆 Entered for this month’s <strong>Official Morning Story</strong> — credited to '+fam+'.'; save(d); say('Chart coded and credited — creation became a path into the real product.'); });
+render();
+
+})();
+</script>
+<!-- /JAN2 aloud #14 -->
 </body>
 </html>
